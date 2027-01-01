@@ -24,6 +24,7 @@ Verificá la descarga con [SHA256SUMS](https://github.com/rlapitzondo/devSplit/r
 - Panel Git con rama, cambios, preparación, commit, push y acceso al remoto de GitHub.
 - Resaltado de sintaxis, búsqueda y reemplazo, paleta de comandos y formato cuando el lenguaje ofrece un formateador.
 - Markdown con tablas, listas, enlaces y diagramas Mermaid.
+- CSV en vista de tabla con separador configurable y exportación a Excel (.xlsx). La vista muestra hasta 200 filas y 100 columnas. La exportación conserva los valores como texto y admite hasta 100.000 filas, 250.000 celdas y 32 MB.
 - Vista dividida ajustable para Markdown, YAML y JSON. Los contratos OpenAPI 3 y Swagger 2 se muestran con Swagger UI.
 - Conversión YAML/JSON a una pestaña nueva.
 - Sesión local recuperable, interfaz en español e inglés y temas claro y oscuro.

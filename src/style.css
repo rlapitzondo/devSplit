@@ -100,6 +100,14 @@ kbd { margin-left: auto; font: inherit; font-size: 11px; border: 1px solid var(-
 .markdown a { color: var(--accent); }
 .preview-message { padding: 20px; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
 .preview-message pre { white-space: pre-wrap; }
+.csv-preview { padding: 12px; font-size: 13px; }
+.csv-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 12px; }
+.csv-tools label { display: flex; align-items: center; gap: 6px; }
+.csv-tools select { color: var(--text); background: var(--preview); border: 1px solid var(--border); border-radius: 5px; padding: 5px; }
+.csv-note { color: var(--muted); margin: 8px 0; }
+.csv-table { border-collapse: collapse; min-width: 100%; }
+.csv-table th, .csv-table td { border: 1px solid var(--border); padding: 5px 9px; text-align: left; white-space: pre-wrap; vertical-align: top; }
+.csv-table th { color: var(--muted); background: var(--panel); font-weight: 600; }
 .swagger-preview { background: white; color: #222; min-height: 100%; }
 .swagger-preview .swagger-ui .wrapper { padding: 0 12px; }
 .status { height: 26px; flex: 0 0 26px; justify-content: space-between; padding: 0 13px; background: var(--panel); border-top: 1px solid var(--border); color: var(--muted); font-size: 11px; }

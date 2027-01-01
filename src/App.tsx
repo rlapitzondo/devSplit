@@ -6,6 +6,7 @@ import { version } from '../package.json';
 import './monaco';
 import { Icon } from './components/Icon';
 import { Preview } from './components/Preview';
+import { CsvPreview } from './components/CsvPreview';
 import { HelpDialog } from './components/HelpDialog';
 import { LogViewer } from './components/LogViewer';
 import { AiPanel, type Snapshot } from './components/AiPanel';
@@ -112,7 +113,8 @@ export default function App() {
   const language = active ? languageFor(active.name) : 'plaintext';
   const languageRef = useRef(language);
   languageRef.current = language;
-  const canPreview = ['markdown', 'yaml', 'json'].includes(language);
+  const isCsv = !!active && /\.csv$/i.test(active.name);
+  const canPreview = isCsv || ['markdown', 'yaml', 'json'].includes(language);
 
   function captureAi(scope: 'selection' | 'file'): Snapshot | null {
     const model = editorRef.current?.getModel();
@@ -463,7 +465,7 @@ export default function App() {
         {active ? <>
           <div className="panes" ref={panes}>
             <section className="editor-pane" style={{ width: preview && canPreview ? `${split}%` : '100%' }}>
-              <div className="pane-label"><span>{t('editor').toUpperCase()}</span><span>{language}</span></div>
+              <div className="pane-label"><span>{t('editor').toUpperCase()}</span><span>{isCsv ? 'csv' : language}</span></div>
               <div className="monaco-wrap"><Editor height="100%" language={language} path={active.id} value={active.text} theme={light ? 'vs' : 'vs-dark'} onChange={v => updateText(v ?? '')} onMount={(e, monaco) => {
                 editorRef.current = e; monacoRef.current = monaco; setEditorReady(true);
                 e.onDidScrollChange(syncEditorScroll);
@@ -473,7 +475,9 @@ export default function App() {
               <div className="divider" onPointerDown={startResize} onPointerMove={resize} role="separator" aria-label={t('resize')} aria-orientation="vertical"/>
               <section className="preview-pane">
                 <div className="pane-label"><span>{t('preview').toUpperCase()}</span><span>{t('live')}</span></div>
-                <div className="preview-scroll" ref={previewScroll} onScroll={syncPreviewScroll}><Preview text={previewText} language={language}/></div>
+                <div className="preview-scroll" ref={previewScroll} onScroll={syncPreviewScroll}>{isCsv
+                  ? <CsvPreview key={active.id} text={active.text} name={active.name}/>
+                  : <Preview text={previewText} language={language}/>}</div>
               </section>
             </>}
           </div>

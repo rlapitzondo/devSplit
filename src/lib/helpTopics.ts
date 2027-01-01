@@ -25,6 +25,10 @@ export const helpTopics: Topic[] = [
     ['Abrí un archivo .md para ver el texto y la vista previa lado a lado. Escribí títulos con #, listas y tablas en Markdown. Arrastrá el separador para ajustar el ancho.', 'Open a .md file to see text and preview side by side. Write headings with #, lists and tables in Markdown. Drag the divider to adjust the width.'],
     ['La vista previa se actualiza al editar. El botón Vista previa permite ocultarla o mostrarla.', 'Preview updates as you edit. Use the Preview button to hide or show it.'],
   ] },
+  { title: ['CSV y Excel', 'CSV and Excel'], steps: [
+    ['Abrí un .csv para ver sus filas y columnas en Vista previa. El separador se detecta automáticamente. Podés elegir coma, punto y coma o tabulación si hace falta.', 'Open a .csv to see rows and columns in Preview. The delimiter is detected automatically. You can choose comma, semicolon or tab if needed.'],
+    ['Guardá como Excel exporta el contenido actual a .xlsx. Los valores se guardan como texto para conservar ceros iniciales. La vista muestra hasta 200 filas y 100 columnas. La exportación admite hasta 100.000 filas, 250.000 celdas y 32 MB.', 'Save as Excel exports the current content to .xlsx. Values are stored as text to preserve leading zeros. Preview shows up to 200 rows and 100 columns. Export supports up to 100,000 rows, 250,000 cells and 32 MB.'],
+  ] },
   { title: ['JSON, YAML y Swagger', 'JSON, YAML and Swagger'], steps: [
     ['Los archivos JSON y YAML muestran una vista previa de sus datos. Si hay un error de sintaxis, revisá el mensaje y corregí el texto. YAML muestra marcas de diagnóstico en el editor.', 'JSON and YAML files show a data preview. If syntax is invalid, check the message and correct the text. YAML shows diagnostics in the editor.'],
     ['Un contrato OpenAPI o Swagger válido abre la interfaz Swagger en la vista previa. Try it out puede enviar solicitudes al servidor del contrato. Revisá el destino antes de ejecutar.', 'A valid OpenAPI or Swagger contract opens Swagger in preview. Try it out can send requests to the server in the contract. Check the destination before executing.'],

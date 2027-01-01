@@ -77,6 +77,18 @@ fn write_file(path: String, content: String) -> Result<(), String> {
     fs::write(path, content).map_err(|e| e.to_string())
 }
 
+#[tauri::command]
+fn write_excel_file(path: String, data: Vec<u8>) -> Result<(), String> {
+    let path = Path::new(&path);
+    if !path.is_absolute() || !path.extension().is_some_and(|e| e.eq_ignore_ascii_case("xlsx")) {
+        return Err("Se requiere una ruta absoluta con extensión .xlsx".into());
+    }
+    if data.len() > 32 * 1024 * 1024 {
+        return Err("El archivo Excel supera 32 MB".into());
+    }
+    fs::write(path, data).map_err(|e| e.to_string())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -88,7 +100,7 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
-            list_directory, read_file, write_file, open_coffee,
+            list_directory, read_file, write_file, write_excel_file, open_coffee,
             text_encoding::read_encoded_file, text_encoding::write_encoded_file, file_browser::browse_directory,
             git::git_status, git::git_action, git::git_open_github,
             memory::process_memory,

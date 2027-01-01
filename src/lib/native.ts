@@ -15,6 +15,12 @@ export async function chooseFile(): Promise<string | null> {
   return typeof result === 'string' ? result : null;
 }
 
+export async function choosePdf(): Promise<string | null> {
+  const { open } = await import('@tauri-apps/plugin-dialog');
+  const result = await open({ multiple: false, filters: [{ name: 'PDF', extensions: ['pdf'] }] });
+  return typeof result === 'string' ? result : null;
+}
+
 export async function chooseSave(name: string): Promise<string | null> {
   const { save } = await import('@tauri-apps/plugin-dialog');
   return await save({ defaultPath: name, ...(name.toLowerCase().endsWith('.xlsx') ? {
@@ -29,6 +35,7 @@ async function call<T>(command: string, args: Record<string, unknown>): Promise<
 
 export const listDirectory = (path: string) => call<Entry[]>('list_directory', { path });
 export const readFile = (path: string) => call<string>('read_file', { path });
+export const readPdf = (path: string) => call<ArrayBuffer>('read_pdf', { path });
 export const writeFile = (path: string, content: string) => call<void>('write_file', { path, content });
 export const writeExcelFile = (path: string, data: Uint8Array) =>
   call<void>('write_excel_file', { path, data: Array.from(data) });

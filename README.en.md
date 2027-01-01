@@ -22,6 +22,7 @@ Verify the download against [SHA256SUMS](https://github.com/rlapitzondo/devSplit
 - The top bar aligns Menu with the central panel. File actions and Git / GitHub are in the menu. Click DevSplit to see the version, repository and license.
 - Save As, close all tabs, selectable text encoding and hidden file browsing.
 - PDF export through printing, adjustable editor text size and approximate RAM in the status bar.
+- Local text-based PDF to Markdown conversion from Menu → File. See the [PDF guide](docs/PDF_MARKDOWN.md) for limits.
 - Git panel with branch, changes, staging, commit, push and GitHub remote access.
 - Syntax highlighting, find and replace, command palette and formatting where supported.
 - Markdown tables, lists, links and Mermaid diagrams.

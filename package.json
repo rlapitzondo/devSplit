@@ -2,7 +2,7 @@
   "name": "devsplit",
   "author": "Raúl Lapitzondo",
   "private": true,
-  "version": "0.1.11",
+  "version": "0.1.12",
   "license": "Apache-2.0",
   "type": "module",
   "engines": {
@@ -21,6 +21,7 @@
     "dompurify": "^3.5.3",
     "mermaid": "^13.0.0",
     "monaco-editor": "^0.52.2",
+    "pdfjs-dist": "^6.5.438",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-markdown": "^9.0.0",

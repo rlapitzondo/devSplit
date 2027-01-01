@@ -9,6 +9,7 @@ mod git;
 mod memory;
 mod log_reader;
 mod log_commands;
+mod pdf_file;
 
 #[tauri::command]
 fn open_coffee() -> Result<(), String> {
@@ -112,6 +113,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             list_directory, read_file, write_file, write_excel_file, open_coffee, open_project_github, open_project_license,
             text_encoding::read_encoded_file, text_encoding::write_encoded_file, file_browser::browse_directory,
+            pdf_file::read_pdf,
             git::git_status, git::git_action, git::git_open_github,
             memory::process_memory,
             logs::append_log, logs::read_logs, logs::clear_logs,

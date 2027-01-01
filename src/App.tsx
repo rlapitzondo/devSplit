@@ -80,6 +80,8 @@ export default function App() {
   const [aiOpen, setAiOpen] = useState(false);
   const [aiSettingsOpen, setAiSettingsOpen] = useState(false);
   const [fileBrowser, setFileBrowser] = useState(false);
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const pdfRunning = useRef(false);
   const [encodingOpen, setEncodingOpen] = useState(false);
   const [gitOpen, setGitOpen] = useState(false);
   const [printDoc, setPrintDoc] = useState<Document | null>(null);
@@ -114,6 +116,7 @@ export default function App() {
   const previewScroll = useRef<HTMLDivElement>(null);
   const syncing = useRef(false);
   const fileInput = useRef<HTMLInputElement>(null);
+  const pdfInput = useRef<HTMLInputElement>(null);
   const panes = useRef<HTMLDivElement>(null);
   const active = session.docs.find(d => d.id === session.active);
   const language = active ? languageFor(active.name) : 'plaintext';
@@ -272,7 +275,59 @@ export default function App() {
   function addDocument(doc: Document) {
     setSession(s => ({ ...s, docs: [...s.docs, doc], active: doc.id }));
   }
+  const importPdfBytes = useCallback(async (data: ArrayBuffer, name: string) => {
+    if (pdfRunning.current) return false;
+    pdfRunning.current = true;
+    setPdfBusy(true);
+    try {
+      const { pdfToMarkdown } = await import('./lib/pdfMarkdown');
+      const markdown = await pdfToMarkdown(data);
+      const doc = makeDocument(name.replace(/\.pdf$/i, '') + '.md', markdown);
+      doc.savedText = '';
+      setSession(s => ({ ...s, docs: [...s.docs, doc], active: doc.id }));
+      setNotice(locale === 'es' ? 'Markdown generado. Guardalo como un archivo nuevo.' : 'Markdown generated. Save it as a new file.');
+      return true;
+    } catch (error) {
+      const messages: Record<string, [string, string]> = {
+        size: ['El PDF supera el límite de 25 MiB.', 'The PDF exceeds the 25 MiB limit.'],
+        pages: ['El PDF supera el límite de 300 páginas.', 'The PDF exceeds the 300-page limit.'],
+        empty: ['El PDF no contiene texto seleccionable. Necesita OCR.', 'The PDF has no selectable text. OCR is required.'],
+        password: ['El PDF está protegido con contraseña.', 'The PDF is password protected.'],
+        timeout: ['La conversión superó el tiempo límite.', 'Conversion timed out.'],
+        output: ['El texto generado supera el límite permitido.', 'The generated text exceeds the limit.'],
+        invalid: ['No se pudo convertir el PDF. Verificá que sea válido.', 'Could not convert the PDF. Check that it is valid.'],
+      };
+      const code = error instanceof Error && 'code' in error ? String(error.code) : 'invalid';
+      const message = (messages[code] ?? messages.invalid)[locale === 'es' ? 0 : 1];
+      reportError(message, 'pdf.convert');
+      setNotice(message);
+      return false;
+    } finally { pdfRunning.current = false; setPdfBusy(false); }
+  }, [locale]);
+  const importPdfPath = useCallback(async (path: string) => {
+    try { return await importPdfBytes(await native.readPdf(path), native.basename(path)); }
+    catch (error) {
+      const message = String(error).includes('25 MiB')
+        ? (locale === 'es' ? 'El PDF supera el límite de 25 MiB.' : 'The PDF exceeds the 25 MiB limit.')
+        : (locale === 'es' ? 'No se pudo leer el PDF.' : 'Could not read the PDF.');
+      reportError(message, 'pdf.read'); setNotice(message); return false;
+    }
+  }, [importPdfBytes, locale]);
+  async function importPdfFile(file: File) {
+    if (file.size > 25 * 1024 * 1024) {
+      setNotice(locale === 'es' ? 'El PDF supera el límite de 25 MiB.' : 'The PDF exceeds the 25 MiB limit.');
+      return;
+    }
+    try { await importPdfBytes(await file.arrayBuffer(), file.name); }
+    catch (error) { setNotice(reportError(error, 'pdf.read').message); }
+  }
+  async function importPdf() {
+    if (!native.desktop) { pdfInput.current?.click(); return; }
+    try { const path = await native.choosePdf(); if (path) await importPdfPath(path); }
+    catch (error) { setNotice(reportError(error, 'pdf.open').message); }
+  }
   const openPath = useCallback(async (path: string) => {
+    if (/\.pdf$/i.test(path)) return importPdfPath(path);
     const existing = session.docs.find(d => d.path === path);
     if (existing) { setSession(s => ({ ...s, active: existing.id })); return true; }
     try {
@@ -280,7 +335,7 @@ export default function App() {
       addDocument({ ...makeDocument(native.basename(path), file.text, path), encoding: file.encoding });
       return true;
     } catch (e) { setNotice(reportError(e, 'open').message); return false; }
-  }, [session.docs]);
+  }, [session.docs, importPdfPath]);
   async function openFile() {
     if (!native.desktop) { fileInput.current?.click(); return; }
     setFileBrowser(true);
@@ -370,6 +425,7 @@ export default function App() {
   const commands = [
     { name: t('newFile'), action: newFile, key: '⌘ N' },
     { name: t('openFile'), action: openFile, key: '⌘ O' },
+    { name: locale === 'es' ? 'Convertir PDF a Markdown' : 'Convert PDF to Markdown', action: importPdf, key: '' },
     { name: t('openFolder'), action: openFolder, key: '⌘ ⇧ O' },
     { name: t('saveFile'), action: () => saveFile(), key: '⌘ S' },
     { name: t('saveAs'), action: () => saveFile(true), key: '⌘ ⇧ S' },
@@ -457,6 +513,7 @@ export default function App() {
             { label: locale === 'es' ? 'Guardar todo' : 'Save all', disabled: !session.docs.length, action: () => void saveAll() },
             { label: locale === 'es' ? 'Cerrar todo' : 'Close all', disabled: !session.docs.length, action: closeAll },
             { label: locale === 'es' ? 'Exportar PDF' : 'Export PDF', disabled: !active, action: () => { if (active) setPrintDoc({ ...active }); } },
+            { label: locale === 'es' ? 'Convertir PDF a Markdown…' : 'Convert PDF to Markdown…', disabled: pdfBusy, action: () => void importPdf() },
           ] },
           { label: locale === 'es' ? 'Herramientas' : 'Tools', items: [
             { label: t('commands'), shortcut: '⌘/Ctrl ⇧ P', action: () => showPalette('commands') },
@@ -543,7 +600,8 @@ export default function App() {
       <ProjectLink className="repository-link" kind="repository" onError={() => setNotice(locale === 'es' ? 'No se pudo abrir GitHub.' : 'Could not open GitHub.')}>
         {locale === 'es' ? 'Repositorio en GitHub' : 'GitHub repository'} <span aria-hidden="true">↗</span>
       </ProjectLink>
-      <div className="status-right">{aiUsage && <span>IA · {locale === 'es' ? 'Tokens' : 'Tokens'}: {aiUsage.input === null || aiUsage.output === null ? '—' : aiUsage.input + aiUsage.output}</span>}
+      <div className="status-right">{pdfBusy && <span role="status">{locale === 'es' ? 'Convirtiendo PDF…' : 'Converting PDF…'}</span>}
+        {aiUsage && <span>IA · {locale === 'es' ? 'Tokens' : 'Tokens'}: {aiUsage.input === null || aiUsage.output === null ? '—' : aiUsage.input + aiUsage.output}</span>}
         {native.desktop && <span title={locale === 'es' ? 'RAM aproximada del proceso y sus hijos. Puede excluir procesos WebView administrados por el sistema.' : 'Approximate process and child RAM. System-managed WebView processes may be excluded.'}>
           RAM ≈ {memoryBytes === null ? '—' : Math.round(memoryBytes / 1048576) + ' MiB'}</span>}
         <span>{active ? language : locale === 'es' ? 'Sin archivo' : 'No file'}</span>
@@ -552,8 +610,13 @@ export default function App() {
     </footer>
     <input ref={fileInput} type="file" hidden onChange={async e => {
       const file = e.target.files?.[0]; if (!file) return;
+      if (/\.pdf$/i.test(file.name)) { e.target.value = ''; await importPdfFile(file); return; }
       if (file.size > 10 * 1024 * 1024) { setNotice(t('tooLarge')); return; }
       addDocument(makeDocument(file.name, await file.text())); e.target.value = '';
+    }}/>
+    <input ref={pdfInput} type="file" accept="application/pdf,.pdf" hidden onChange={async e => {
+      const file = e.target.files?.[0]; e.target.value = '';
+      if (file) await importPdfFile(file);
     }}/>
     {about && <AboutDialog onClose={() => setAbout(false)} onLinkError={() => setNotice(locale === 'es' ? 'No se pudo abrir el enlace.' : 'Could not open the link.')}/>}
     {notice && <div className="notice" role="status">{notice}<button onClick={() => setNotice('')}><Icon name="close" size={14}/></button></div>}

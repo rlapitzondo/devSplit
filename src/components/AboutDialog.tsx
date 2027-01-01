@@ -25,6 +25,7 @@ export function AboutDialog({ onClose, onLinkError }: { onClose: () => void; onL
       <div className="dialog-body about-content">
         <div className="about-brand"><span className="brand-mark"><Icon name="split" size={22}/></span><strong>DevSplit</strong></div>
         <p>{es ? 'Versión' : 'Version'} {version}</p>
+        <p>{es ? 'Autor' : 'Author'} · Raúl Lapitzondo</p>
         <p><ProjectLink kind="repository" onError={onLinkError}>{es ? 'Repositorio en GitHub' : 'GitHub repository'} ↗</ProjectLink></p>
         <p>{es ? 'Licencia' : 'License'} · <ProjectLink kind="license" onError={onLinkError}>Apache 2.0 ↗</ProjectLink></p>
       </div>

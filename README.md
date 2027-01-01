@@ -84,6 +84,10 @@ Los archivos abiertos se limitan a 10 MB. El índice rápido recorre hasta 3000 
 
 El registro conserva hasta 300 eventos visibles. En escritorio también escribe archivos JSONL rotativos en el directorio de logs de la aplicación. Consultá la guía de operación para detalles de privacidad y diagnóstico.
 
+## Autor
+
+[Raúl Lapitzondo](https://github.com/rlapitzondo)
+
 ## Licencia
 
 DevSplit se distribuye bajo la licencia [Apache 2.0](LICENSE).

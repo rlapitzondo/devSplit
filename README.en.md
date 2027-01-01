@@ -84,6 +84,10 @@ Opened files are limited to 10 MB. Quick indexing scans up to 3000 files and ski
 
 The log retains up to 300 visible events. Desktop mode also writes rotating JSONL files to the application log directory. See the operations guide for privacy and troubleshooting details.
 
+## Author
+
+[Raúl Lapitzondo](https://github.com/rlapitzondo)
+
 ## License
 
 DevSplit is distributed under the [Apache 2.0 license](LICENSE).

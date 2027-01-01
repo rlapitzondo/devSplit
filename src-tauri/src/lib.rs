@@ -2,6 +2,8 @@ use serde::Serialize;
 use std::{fs, path::Path};
 
 mod logs;
+mod log_reader;
+mod log_commands;
 
 #[derive(Serialize)]
 struct Entry {
@@ -55,13 +57,15 @@ fn write_file(path: String, content: String) -> Result<(), String> {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .manage(log_commands::Views::default())
         .setup(|app| {
             logs::initialize(app);
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
             list_directory, read_file, write_file,
-            logs::append_log, logs::read_logs, logs::clear_logs
+            logs::append_log, logs::read_logs, logs::clear_logs,
+            log_commands::open_log, log_commands::log_status, log_commands::log_page, log_commands::close_log
         ])
         .run(tauri::generate_context!())
         .expect("error al iniciar DevSplit");

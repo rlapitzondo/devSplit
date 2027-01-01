@@ -14,6 +14,7 @@ const paths: Record<string, React.ReactNode> = {
   moon: <path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11z"/>,
   sun: <><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/></>,
   panel: <><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></>,
+  logs: <><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h2m3 0h5M7 12h2m3 0h5M7 16h2m3 0h5"/></>,
   help: <><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1.5 1-1.5 1.5-1.5 3m0 3h.01"/></>,
 };
 export function Icon({ name, size = 18, style }: { name: string; size?: number; style?: CSSProperties }) {

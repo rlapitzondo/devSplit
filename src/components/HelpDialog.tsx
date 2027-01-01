@@ -7,7 +7,7 @@ export function HelpDialog({ onClose }: { onClose: () => void }) {
   const { t } = useI18n();
   const [tab, setTab] = useState<'help' | 'logs'>('help');
   const logs = useSyncExternalStore(subscribeLogs, getLogs);
-  const topics: MessageKey[] = ['helpFiles', 'helpPreview', 'helpKeys', 'helpPrivacy', 'helpLogs'];
+  const topics: MessageKey[] = ['helpFiles', 'helpPreview', 'helpKeys', 'helpPrivacy', 'helpLogs', 'logHelp'];
   async function exportLogs() {
     const content = JSON.stringify(logs, null, 2);
     try {

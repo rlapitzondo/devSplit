@@ -12,7 +12,8 @@ Cross-platform desktop editor for code, Markdown and OpenAPI contracts. TypeScri
 - Resizable split preview for Markdown, YAML and JSON. OpenAPI 3 and Swagger 2 contracts use Swagger UI.
 - YAML/JSON conversion into a new tab.
 - Local session recovery, Spanish and English interface, and light and dark themes.
-- Built-in help and a log viewer with export and clear actions.
+- Built-in help and an application log viewer with export and clear actions.
+- Large log file viewer with block indexing, filters, colors and live following. See the [viewer guide](docs/VISOR_LOGS.md).
 
 ## Requirements
 

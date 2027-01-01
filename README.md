@@ -13,6 +13,7 @@ Editor de escritorio multiplataforma para código, Markdown y contratos OpenAPI.
 - Conversión YAML/JSON a una pestaña nueva.
 - Sesión local recuperable, interfaz en español e inglés y temas claro y oscuro.
 - Ayuda integrada con acceso al registro, exportación y limpieza.
+- Visor de logs grandes con indexación por bloques, filtros, colores y seguimiento en vivo. Consulta la [guía del visor](docs/VISOR_LOGS.md).
 
 ## Requisitos
 

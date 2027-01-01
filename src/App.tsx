@@ -6,6 +6,7 @@ import './monaco';
 import { Icon } from './components/Icon';
 import { Preview } from './components/Preview';
 import { HelpDialog } from './components/HelpDialog';
+import { LogViewer } from './components/LogViewer';
 import { useI18n, type Locale } from './lib/i18n';
 import { log, reportError } from './lib/log';
 import { languageFor, makeDocument, parseStructured, samples, yamlDiagnostics, type Document, type Entry } from './lib/documents';
@@ -59,6 +60,7 @@ function TreeItem({ entry, depth, activePath, onOpen }: {
 export default function App() {
   const { locale, setLocale, t } = useI18n();
   const [help, setHelp] = useState(false);
+  const [logViewer, setLogViewer] = useState(false);
   const [session, setSession] = useState<Session>(loadSession);
   const [entries, setEntries] = useState<Entry[]>([]);
   const [fileIndex, setFileIndex] = useState<Entry[]>([]);
@@ -244,12 +246,14 @@ export default function App() {
     { name: t('toggleExplorer'), action: () => setSidebar(v => !v), key: '' },
     { name: t('theme'), action: () => setLight(v => !v), key: '' },
     { name: t('help'), action: () => setHelp(true), key: 'F1' },
+    { name: t('logViewer'), action: () => setLogViewer(true), key: '' },
     { name: t('replace'), action: () => editorRef.current?.getAction('editor.action.startFindReplaceAction')?.run(), key: '' },
     { name: t('format'), action: () => editorRef.current?.getAction('editor.action.formatDocument')?.run(), key: '' },
     ...(active && ['yaml', 'json'].includes(language) ? [{ name: t('convert'), action: convert, key: '' }] : []),
   ];
   useEffect(() => {
     function keydown(e: KeyboardEvent) {
+      if (logViewer) return;
       if (e.key === 'F1') { e.preventDefault(); setHelp(true); return; }
       if (e.key === 'Escape' && help) { e.preventDefault(); setHelp(false); return; }
       if (e.key === 'Escape' && palette) { e.preventDefault(); setPalette(null); return; }
@@ -290,6 +294,7 @@ export default function App() {
         <select className="language-select" aria-label={t('language')} value={locale} onChange={e => setLocale(e.target.value as Locale)}><option value="es">ES</option><option value="en">EN</option></select>
         <button className="icon-button" title={t(light ? 'dark' : 'light')} onClick={() => setLight(v => !v)}><Icon name={light ? 'moon' : 'sun'}/></button>
         <button className="icon-button" title={t('help')} onClick={() => setHelp(true)}><Icon name="help"/></button>
+        <button className="icon-button" title={t('logViewer')} onClick={() => setLogViewer(true)}><Icon name="logs"/></button>
       </div>
     </header>
     <div className="workspace">
@@ -359,5 +364,6 @@ export default function App() {
       </div>
     </div>}
     {help && <HelpDialog onClose={() => setHelp(false)}/>}
+    {logViewer && <LogViewer onClose={() => setLogViewer(false)}/>}
   </div>;
 }

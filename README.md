@@ -16,7 +16,7 @@ Editor de escritorio multiplataforma para código, Markdown y contratos OpenAPI.
 
 ## Requisitos
 
-- Node.js 20.19+ o 22.12+ y npm.
+- Node.js 22.12+ o 24 y npm.
 - Rust estable y Cargo.
 - Dependencias de Tauri 2 para el sistema operativo. Consultá la guía oficial de Tauri para macOS, Windows o Linux.
 
@@ -64,3 +64,7 @@ La validación local detecta errores de sintaxis YAML/JSON. Swagger interpreta e
 Los archivos abiertos se limitan a 10 MB. El índice rápido recorre hasta 3000 archivos y omite directorios de dependencias y compilación. La sesión se almacena en el almacenamiento local de la aplicación y puede alcanzar su cuota. Guardá los archivos importantes en disco. Los ejemplos iniciales son documentos de muestra.
 
 El registro conserva hasta 300 eventos visibles. En escritorio también escribe archivos JSONL rotativos en el directorio de logs de la aplicación. Consultá la guía de operación para detalles de privacidad y diagnóstico.
+
+## Licencia
+
+DevSplit se distribuye bajo la licencia [Apache 2.0](LICENSE).

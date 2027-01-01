@@ -16,7 +16,7 @@ Cross-platform desktop editor for code, Markdown and OpenAPI contracts. TypeScri
 
 ## Requirements
 
-- Node.js 20.19+ or 22.12+ and npm.
+- Node.js 22.12+ or 24 and npm.
 - Stable Rust and Cargo.
 - Tauri 2 system prerequisites for macOS, Windows or Linux. See the official Tauri prerequisites guide.
 
@@ -64,3 +64,7 @@ Local validation detects YAML/JSON syntax errors. Swagger processes the contract
 Opened files are limited to 10 MB. Quick indexing scans up to 3000 files and skips dependency and build directories. Sessions use local application storage and may reach its quota. Save important files to disk. Initial examples are sample documents.
 
 The log retains up to 300 visible events. Desktop mode also writes rotating JSONL files to the application log directory. See the operations guide for privacy and troubleshooting details.
+
+## License
+
+DevSplit is distributed under the [Apache 2.0 license](LICENSE).

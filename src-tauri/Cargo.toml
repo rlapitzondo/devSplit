@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Editor de código y documentación con vistas divididas"
 authors = ["DevSplit"]
 edition = "2021"
+license = "Apache-2.0"
 
 [lib]
 name = "devsplit_lib"

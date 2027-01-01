@@ -19,7 +19,7 @@ Verify the download against [SHA256SUMS](https://github.com/rlapitzondo/devSplit
 ## Features
 
 - Tabs, folder explorer, new files and local saving.
-- The top bar groups file actions under Menu. Click DevSplit to see the version, repository and license.
+- The top bar aligns Menu with the central panel. File actions and Git / GitHub are in the menu. Click DevSplit to see the version, repository and license.
 - Save As, close all tabs, selectable text encoding and hidden file browsing.
 - PDF export through printing, adjustable editor text size and approximate RAM in the status bar.
 - Git panel with branch, changes, staging, commit, push and GitHub remote access.

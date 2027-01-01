@@ -14,7 +14,7 @@ export const helpTopics: Topic[] = [
     ['Hacé clic en la codificación de la barra inferior. Elegí UTF-8, UTF-8 BOM, UTF-16, Windows-1252 o ISO-8859-1. Guardar con codificación convierte el archivo; Reabrir vuelve a leerlo desde el disco.', 'Click the encoding in the bottom bar. Choose UTF-8, UTF-8 BOM, UTF-16, Windows-1252 or ISO-8859-1. Save with encoding converts the file; Reopen reads it from disk again.'],
   ] },
   { title: ['Git y GitHub', 'Git and GitHub'], steps: [
-    ['Abrí una carpeta de proyecto y pulsá Git arriba. El panel muestra la rama, los cambios y si existe origin. Git debe estar disponible en el sistema.', 'Open a project folder and select Git in the toolbar. The panel shows the branch, changes and whether origin exists. Git must be installed.'],
+    ['Abrí una carpeta de proyecto y elegí Menú → Herramientas → Git / GitHub. El panel muestra la rama, los cambios y si existe origin. Git debe estar disponible en el sistema.', 'Open a project folder and choose Menu → Tools → Git / GitHub. The panel shows the branch, changes and whether origin exists. Git must be installed.'],
     ['Prepará los archivos elegidos, escribí un mensaje y pulsá Commit. Push solicita confirmación y usa las credenciales de Git del sistema. GitHub abre el repositorio cuando origin apunta a github.com.', 'Stage selected files, enter a message and select Commit. Push asks for confirmation and uses system Git credentials. GitHub opens the repository when origin points to github.com.'],
   ] },
   { title: ['Buscar archivos y comandos', 'Find files and commands'], steps: [

@@ -417,12 +417,11 @@ export default function App() {
   }
 
   return <div className="app">
-    <header className="topbar" ref={headerRef}>
+    <header className={`topbar ${sidebar ? 'with-sidebar' : ''}`} ref={headerRef}>
       <button className="brand brand-button" title={locale === 'es' ? 'Acerca de DevSplit' : 'About DevSplit'}
         aria-label={locale === 'es' ? 'Acerca de DevSplit' : 'About DevSplit'} onClick={() => setAbout(true)}>
         <span className="brand-mark"><Icon name="split" size={22}/></span><strong>DevSplit</strong><span className="version">{version}</span></button>
       <div className="top-actions">
-        <button className="quick" onClick={() => showPalette('files')}><Icon name="search" size={16}/><span>{t('searchFile')}</span><kbd>⌘ P</kbd></button>
         <ToolbarMenu label={locale === 'es' ? 'Menú' : 'Menu'} groups={[
           { label: locale === 'es' ? 'Archivo' : 'File', items: [
             { label: t('save'), shortcut: '⌘/Ctrl S', disabled: !active, action: () => void saveFile() },
@@ -435,20 +434,23 @@ export default function App() {
             { label: t('commands'), shortcut: '⌘/Ctrl ⇧ P', action: () => showPalette('commands') },
             { label: locale === 'es' ? 'Panel de IA' : 'AI panel', action: () => setAiOpen(value => !value) },
             { label: locale === 'es' ? 'Configurar IA' : 'AI settings', action: () => setAiSettingsOpen(true) },
+            { label: 'Git / GitHub', action: () => setGitOpen(true) },
             { label: locale === 'es' ? 'Acerca de DevSplit' : 'About DevSplit', action: () => setAbout(true) },
           ] },
         ]}/>
+        <button className="quick" onClick={() => showPalette('files')}><Icon name="search" size={16}/><span>{t('searchFile')}</span><kbd>⌘ P</kbd></button>
         <div className="font-controls" aria-label={locale === 'es' ? 'Tamaño del texto' : 'Text size'}>
             <button title={locale === 'es' ? 'Reducir texto' : 'Decrease text size'} disabled={fontSize <= 10} onClick={() => setFontSize(s => Math.max(10, s - 1))}>A−</button>
             <button title={locale === 'es' ? 'Restablecer tamaño' : 'Reset text size'} onClick={() => setFontSize(14)}>{fontSize}px</button>
             <button title={locale === 'es' ? 'Aumentar texto' : 'Increase text size'} disabled={fontSize >= 32} onClick={() => setFontSize(s => Math.min(32, s + 1))}>A+</button>
           </div>
         {canPreview && <button className={`tool-button ${preview ? 'enabled' : ''}`} onClick={() => setPreview(v => !v)}><Icon name="split" size={16}/><span>{t('preview')}</span></button>}
-        <button className="icon-button ai-toggle" title="Git / GitHub" onClick={() => setGitOpen(true)}>Git</button>
-        <select className="language-select" aria-label={t('language')} value={locale} onChange={e => setLocale(e.target.value as Locale)}><option value="es">ES</option><option value="en">EN</option></select>
-        <button className="icon-button" title={t(light ? 'dark' : 'light')} onClick={() => setLight(v => !v)}><Icon name={light ? 'moon' : 'sun'}/></button>
-        <button className="icon-button" title={t('help')} onClick={() => setHelp(true)}><Icon name="help"/></button>
-        <button className="icon-button" title={t('logViewer')} onClick={() => setLogViewer(true)}><Icon name="logs"/></button>
+        <div className="system-actions">
+          <button className="icon-button" title={t('help')} aria-label={t('help')} onClick={() => setHelp(true)}><Icon name="help"/></button>
+          <button className="icon-button" title={t(light ? 'dark' : 'light')} aria-label={t('theme')} onClick={() => setLight(v => !v)}><Icon name={light ? 'moon' : 'sun'}/></button>
+          <button className="icon-button" title={t('logViewer')} aria-label={t('logViewer')} onClick={() => setLogViewer(true)}><Icon name="logs"/></button>
+          <select className="language-select" aria-label={t('language')} value={locale} onChange={e => setLocale(e.target.value as Locale)}><option value="es">ES</option><option value="en">EN</option></select>
+        </div>
       </div>
     </header>
     <div className="workspace">
@@ -499,16 +501,17 @@ export default function App() {
       {aiOpen && <AiPanel settings={aiSettings} onSettings={() => setAiSettingsOpen(true)} onClose={() => setAiOpen(false)}
         capture={captureAi} apply={applyAi} light={light} onUsage={setAiUsage}/>}
     </div>
-    <footer className="status"><span><i/> {!active ? (locale === 'es' ? 'Listo' : 'Ready')
+    <footer className="status"><div className="status-left"><span><i/> {!active ? (locale === 'es' ? 'Listo' : 'Ready')
       : !active.path || active.text !== active.savedText ? (locale === 'es' ? 'Sin guardar' : 'Unsaved') : (locale === 'es' ? 'Guardado' : 'Saved')}</span>
+        {native.desktop ? <button className="coffee-link" onClick={() => void openCoffee()}>{locale === 'es' ? '☕ Invítame a un cafecito' : '☕ Buy me a coffee'}</button>
+          : <a className="coffee-link" href="https://cafecito.app/ronda-app" target="_blank" rel="noopener noreferrer">{locale === 'es' ? '☕ Invítame a un cafecito' : '☕ Buy me a coffee'}</a>}
+      </div>
       <ProjectLink className="repository-link" kind="repository" onError={() => setNotice(locale === 'es' ? 'No se pudo abrir GitHub.' : 'Could not open GitHub.')}>
         {locale === 'es' ? 'Repositorio en GitHub' : 'GitHub repository'} <span aria-hidden="true">↗</span>
       </ProjectLink>
       <div className="status-right">{aiUsage && <span>IA · {locale === 'es' ? 'Tokens' : 'Tokens'}: {aiUsage.input === null || aiUsage.output === null ? '—' : aiUsage.input + aiUsage.output}</span>}
         {native.desktop && <span title={locale === 'es' ? 'RAM aproximada del proceso y sus hijos. Puede excluir procesos WebView administrados por el sistema.' : 'Approximate process and child RAM. System-managed WebView processes may be excluded.'}>
           RAM ≈ {memoryBytes === null ? '—' : Math.round(memoryBytes / 1048576) + ' MiB'}</span>}
-        {native.desktop ? <button className="coffee-link" onClick={() => void openCoffee()}>{locale === 'es' ? '☕ Invítame a un cafecito' : '☕ Buy me a coffee'}</button>
-          : <a className="coffee-link" href="https://cafecito.app/ronda-app" target="_blank" rel="noopener noreferrer">{locale === 'es' ? '☕ Invítame a un cafecito' : '☕ Buy me a coffee'}</a>}
         <span>{active ? language : locale === 'es' ? 'Sin archivo' : 'No file'}</span>
         {active && <button className="encoding-status" title={locale === 'es' ? 'Cambiar codificación' : 'Change encoding'} onClick={() => setEncodingOpen(true)}>
           {encodingNames[active.encoding ?? 'utf8']}</button>}</div>

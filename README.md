@@ -62,6 +62,26 @@ No necesitás instalar Node.js ni Rust. Descargá el archivo de tu sistema y `SH
 
 3. Si el sistema informa que falta FUSE, instalá el paquete de compatibilidad FUSE 2 indicado por tu distribución y volvé a abrirlo.
 
+**Agregar al menú de aplicaciones sin usar la terminal**
+
+1. Mové el AppImage a una carpeta permanente, por ejemplo `/home/tu_usuario/Applications/`.
+2. En el gestor de archivos, abrí sus propiedades → Permisos y habilitá la ejecución como programa.
+3. Con un editor de texto, creá `devsplit.desktop` con el contenido siguiente. Reemplazá la ruta por la ubicación absoluta del AppImage.
+
+   ```ini
+   [Desktop Entry]
+   Type=Application
+   Name=DevSplit
+   Exec="/home/tu_usuario/Applications/DevSplit-Linux-x64.AppImage"
+   Icon=applications-development
+   Terminal=false
+   Categories=Development;TextEditor;
+   ```
+
+4. Guardá el archivo en `/home/tu_usuario/.local/share/applications/`. Podés mostrar carpetas ocultas desde el gestor de archivos. Buscá **DevSplit** en el menú de aplicaciones.
+
+Si movés el AppImage, actualizá `Exec` en el archivo `.desktop`.
+
 En cada caso, compará el valor obtenido con la línea del mismo archivo en `SHA256SUMS` antes de ejecutarlo.
 
 ## Funciones

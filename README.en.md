@@ -62,6 +62,26 @@ Node.js and Rust are not needed. Download the file for your system and `SHA256SU
 
 3. If the system reports missing FUSE, install the FUSE 2 compatibility package provided by your distribution and try again.
 
+**Add to the application menu without a terminal**
+
+1. Move the AppImage to a permanent folder, such as `/home/your_user/Applications/`.
+2. In the file manager, open Properties → Permissions and allow executing the file as a program.
+3. In a text editor, create `devsplit.desktop` with the content below. Replace the path with the absolute location of the AppImage.
+
+   ```ini
+   [Desktop Entry]
+   Type=Application
+   Name=DevSplit
+   Exec="/home/your_user/Applications/DevSplit-Linux-x64.AppImage"
+   Icon=applications-development
+   Terminal=false
+   Categories=Development;TextEditor;
+   ```
+
+4. Save the file in `/home/your_user/.local/share/applications/`. Show hidden folders in the file manager if needed. Search for **DevSplit** in the application menu.
+
+If you move the AppImage, update `Exec` in the `.desktop` file.
+
 For each system, compare the resulting hash with the matching filename in `SHA256SUMS` before running the application.
 
 ## Features

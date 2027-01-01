@@ -1,5 +1,5 @@
 .log-view {
-  position: fixed; inset: 58px 0 26px; z-index: 12; background: var(--bg); color: var(--text);
+  position: fixed; inset: var(--topbar-height, 58px) 0 26px; z-index: 12; background: var(--bg); color: var(--text);
   display: flex; flex-direction: column; min-height: 0;
 }
 .log-head, .log-filters, .log-counts, .log-nav, .rule-form, .rule-item {

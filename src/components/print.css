@@ -1,0 +1,14 @@
+.print-document { display: none; }
+@media print {
+  @page { margin: 18mm; }
+  html, body, #root { height: auto !important; width: auto !important; overflow: visible !important; background: white !important; color: black !important; }
+  #root { display: none !important; }
+  .print-document { display: block; color: #111; background: white; font: 11pt/1.5 system-ui, sans-serif; }
+  .print-title { font-size: 16pt; border-bottom: 1px solid #aaa; padding-bottom: 6pt; }
+  .print-document pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 9pt/1.4 monospace; }
+  .print-document table { border-collapse: collapse; width: 100%; }
+  .print-document td, .print-document th { border: 1px solid #aaa; padding: 4pt; }
+  .print-document h1, .print-document h2, .print-document h3 { break-after: avoid; }
+  .print-document blockquote { border-left: 2px solid #aaa; padding-left: 10pt; }
+  .print-document a { color: #111; text-decoration: underline; }
+}

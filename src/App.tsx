@@ -13,6 +13,7 @@ import { AiSettingsDialog } from './components/AiSettings';
 import { FileBrowser } from './components/FileBrowser';
 import { EncodingDialog } from './components/EncodingDialog';
 import { GitPanel } from './components/GitPanel';
+import { PrintDocument } from './components/PrintDocument';
 import { encodingNames, type TextEncoding } from './lib/encoding';
 import { loadSettings } from './lib/ai';
 import { useI18n, type Locale } from './lib/i18n';
@@ -74,6 +75,9 @@ export default function App() {
   const [fileBrowser, setFileBrowser] = useState(false);
   const [encodingOpen, setEncodingOpen] = useState(false);
   const [gitOpen, setGitOpen] = useState(false);
+  const [printDoc, setPrintDoc] = useState<Document | null>(null);
+  const [memoryBytes, setMemoryBytes] = useState<number | null>(null);
+  const finishPrint = useCallback(() => setPrintDoc(null), []);
   const [aiSettings, setAiSettings] = useState(loadSettings);
   const [aiUsage, setAiUsage] = useState<{ input: number | null; output: number | null } | null>(null);
   const [session, setSession] = useState<Session>(loadSession);
@@ -87,6 +91,13 @@ export default function App() {
   const [light, setLight] = useState(() => {
     try { return localStorage.getItem('devsplit.theme') === 'light'; } catch { return false; }
   });
+  const [fontSize, setFontSize] = useState(() => {
+    try {
+      const size = Number(localStorage.getItem('devsplit.fontSize'));
+      return Number.isInteger(size) && size >= 10 && size <= 32 ? size : 14;
+    } catch { return 14; }
+  });
+  const headerRef = useRef<HTMLElement>(null);
   const [split, setSplit] = useState(53);
   const [notice, setNotice] = useState('');
   const [previewText, setPreviewText] = useState('');
@@ -176,6 +187,30 @@ export default function App() {
     catch (e) { reportError(e, 'theme'); }
   }, [light]);
   useEffect(() => {
+    try { localStorage.setItem('devsplit.fontSize', String(fontSize)); } catch { /* Storage may be unavailable. */ }
+  }, [fontSize]);
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+    const update = () => header.parentElement?.style.setProperty('--topbar-height', header.offsetHeight + 'px');
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!native.desktop) return;
+    let live = true;
+    const refresh = async () => {
+      if (document.hidden) return;
+      try { const bytes = await native.processMemory(); if (live) setMemoryBytes(bytes); }
+      catch { if (live) setMemoryBytes(null); }
+    };
+    void refresh();
+    const timer = window.setInterval(() => void refresh(), 15000);
+    return () => { live = false; window.clearInterval(timer); };
+  }, []);
+  useEffect(() => {
     let cancelled = false;
     setEntries([]); setFileIndex([]);
     if (!session.root || !native.desktop) return;
@@ -236,30 +271,39 @@ export default function App() {
     while (session.docs.some(d => d.name === `${t('untitled')} ${n}.txt`)) n++;
     addDocument(makeDocument(`${t('untitled')} ${n}.txt`));
   }
-  async function saveFile(saveAs = false, selectedEncoding?: TextEncoding): Promise<boolean> {
-    if (!active) return false;
-    const encoding = selectedEncoding ?? active.encoding ?? 'utf8';
+  async function saveFile(saveAs = false, selectedEncoding?: TextEncoding, target?: Document, paths?: Map<string, string>): Promise<boolean> {
+    const doc = target ?? active;
+    if (!doc) return false;
+    const encoding = selectedEncoding ?? doc.encoding ?? 'utf8';
     try {
-      let path = active.path;
+      let path = doc.path;
       if (native.desktop) {
-        if (!path || saveAs) path = (await native.chooseSave(active.name)) ?? undefined;
+        if (!path || saveAs) path = (await native.chooseSave(doc.name)) ?? undefined;
         if (!path) return false;
-        const duplicate = session.docs.find(d => d.path === path && d.id !== active.id);
+        const duplicate = paths ? paths.has(path) && paths.get(path) !== doc.id : session.docs.some(d => d.path === path && d.id !== doc.id);
         if (duplicate) { setNotice(t('duplicate')); return false; }
-        await native.writeEncodedFile(path, active.text, encoding);
+        await native.writeEncodedFile(path, doc.text, encoding);
+        paths?.set(path, doc.id);
       } else {
         if (encoding !== 'utf8') return false;
-        const url = URL.createObjectURL(new Blob([active.text], { type: 'text/plain;charset=utf-8' }));
-        const a = document.createElement('a'); a.href = url; a.download = active.name; a.click();
+        const url = URL.createObjectURL(new Blob([doc.text], { type: 'text/plain;charset=utf-8' }));
+        const a = document.createElement('a'); a.href = url; a.download = doc.name; a.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       }
-      setSession(s => ({ ...s, docs: s.docs.map(d => d.id === active.id ? {
-        ...d, path, name: path ? native.basename(path) : d.name, savedText: active.text, encoding,
+      setSession(s => ({ ...s, docs: s.docs.map(d => d.id === doc.id ? {
+        ...d, path, name: path ? native.basename(path) : d.name, savedText: doc.text, encoding,
       } : d) }));
       log('info', 'file', native.desktop ? 'File saved' : 'Download started');
       setNotice(t(native.desktop ? 'saved' : 'downloaded'));
       return true;
     } catch (e) { setNotice(reportError(e, 'save').message); return false; }
+  }
+  async function saveAll() {
+    const paths = new Map(session.docs.filter(d => d.path).map(d => [d.path!, d.id]));
+    for (const doc of session.docs.filter(d => !d.path || d.text !== d.savedText)) {
+      if (!await saveFile(false, undefined, doc, paths)) return;
+    }
+    setNotice(locale === 'es' ? 'Guardar todo finalizado.' : 'Save all completed.');
   }
   async function reopenEncoding(encoding: TextEncoding) {
     if (!active?.path) return;
@@ -303,7 +347,9 @@ export default function App() {
     { name: t('openFolder'), action: openFolder, key: '⌘ ⇧ O' },
     { name: t('saveFile'), action: () => saveFile(), key: '⌘ S' },
     { name: t('saveAs'), action: () => saveFile(true), key: '⌘ ⇧ S' },
-    { name: locale === 'es' ? 'Cerrar todos los archivos' : 'Close all files', action: closeAll, key: '' },
+    { name: locale === 'es' ? 'Guardar todo' : 'Save all', action: saveAll, key: '' },
+    { name: locale === 'es' ? 'Cerrar todo' : 'Close all', action: closeAll, key: '' },
+    { name: locale === 'es' ? 'Exportar PDF' : 'Export PDF', action: () => { if (active) setPrintDoc({ ...active }); }, key: '' },
     { name: locale === 'es' ? 'Codificación del archivo' : 'File encoding', action: () => setEncodingOpen(true), key: '' },
     { name: 'Git / GitHub', action: () => setGitOpen(true), key: '' },
     { name: t('togglePreview'), action: () => setPreview(v => !v), key: '' },
@@ -331,6 +377,11 @@ export default function App() {
       if (e.key === 'Escape' && palette) { e.preventDefault(); setPalette(null); return; }
       if (!(e.metaKey || e.ctrlKey) || e.altKey) return;
       const key = e.key.toLowerCase();
+      if (['+', '=', '-', '0'].includes(key)) {
+        e.preventDefault(); e.stopImmediatePropagation();
+        setFontSize(size => key === '0' ? 14 : Math.max(10, Math.min(32, size + (key === '-' ? -1 : 1))));
+        return;
+      }
       const action = key === 'p' ? () => showPalette(e.shiftKey ? 'commands' : 'files')
         : key === 's' ? () => saveFile(e.shiftKey)
         : key === 'n' && !e.shiftKey ? newFile
@@ -358,10 +409,24 @@ export default function App() {
   }
 
   return <div className="app">
-    <header className="topbar">
+    <header className="topbar" ref={headerRef}>
       <div className="brand"><span className="brand-mark"><Icon name="split" size={22}/></span><strong>DevSplit</strong><span className="version">{version}</span></div>
       <div className="top-actions">
         <button className="quick" onClick={() => showPalette('files')}><Icon name="search" size={16}/><span>{t('searchFile')}</span><kbd>⌘ P</kbd></button>
+        <div className="file-actions">
+          <button className="tool-button" disabled={!active} title={t('saveFile')} onClick={() => void saveFile()}><Icon name="save" size={16}/><span>{t('save')}</span></button>
+          <button className="tool-button" disabled={!active} onClick={() => void saveFile(true)}>{t('saveAs')}</button>
+          <button className="tool-button" disabled={!session.docs.length} onClick={() => void saveAll()}>{locale === 'es' ? 'Guardar todo' : 'Save all'}</button>
+          <button className="tool-button" disabled={!session.docs.length} onClick={closeAll}>{locale === 'es' ? 'Cerrar todo' : 'Close all'}</button>
+          <button className="tool-button" disabled={!active} title={locale === 'es' ? 'Exportar PDF mediante impresión' : 'Export PDF via print dialog'}
+            onClick={() => { if (active) setPrintDoc({ ...active }); }}>{locale === 'es' ? 'Exportar PDF' : 'Export PDF'}</button>
+          <div className="font-controls" aria-label={locale === 'es' ? 'Tamaño del texto' : 'Text size'}>
+            <button title={locale === 'es' ? 'Reducir texto' : 'Decrease text size'} disabled={fontSize <= 10} onClick={() => setFontSize(s => Math.max(10, s - 1))}>A−</button>
+            <button title={locale === 'es' ? 'Restablecer tamaño' : 'Reset text size'} onClick={() => setFontSize(14)}>{fontSize}px</button>
+            <button title={locale === 'es' ? 'Aumentar texto' : 'Increase text size'} disabled={fontSize >= 32} onClick={() => setFontSize(s => Math.min(32, s + 1))}>A+</button>
+          </div>
+          {canPreview && <button className={`tool-button ${preview ? 'enabled' : ''}`} onClick={() => setPreview(v => !v)}><Icon name="split" size={16}/><span>{t('preview')}</span></button>}
+        </div>
         <button className="icon-button" title={t('commands')} onClick={() => showPalette('commands')}><Icon name="code"/></button>
         <button className="icon-button ai-toggle" title="Git / GitHub" onClick={() => setGitOpen(true)}>Git</button>
         <select className="language-select" aria-label={t('language')} value={locale} onChange={e => setLocale(e.target.value as Locale)}><option value="es">ES</option><option value="en">EN</option></select>
@@ -396,23 +461,13 @@ export default function App() {
           <button className="icon-button add-tab" title={t('newFile')} onClick={newFile}><Icon name="plus" size={17}/></button>
         </div>
         {active ? <>
-          <div className="editor-toolbar">
-            <div className="breadcrumb"><FileIcon name={active.name}/><span>{active.name}</span></div>
-            <div className="toolbar-actions">
-              <button className="tool-button" title={t('saveFile')} onClick={() => saveFile()}><Icon name="save" size={16}/><span>{t('save')}</span></button>
-              <button className="tool-button" title={t('saveAs')} onClick={() => void saveFile(true)}>{t('saveAs')}</button>
-              <button className="tool-button" title={locale === 'es' ? 'Cerrar todos los archivos' : 'Close all files'} onClick={closeAll}>
-                {locale === 'es' ? 'Cerrar todos' : 'Close all'}</button>
-              {canPreview && <button className={`tool-button ${preview ? 'enabled' : ''}`} onClick={() => setPreview(v => !v)}><Icon name="split" size={16}/><span>{t('preview')}</span></button>}
-            </div>
-          </div>
           <div className="panes" ref={panes}>
             <section className="editor-pane" style={{ width: preview && canPreview ? `${split}%` : '100%' }}>
               <div className="pane-label"><span>{t('editor').toUpperCase()}</span><span>{language}</span></div>
               <div className="monaco-wrap"><Editor height="100%" language={language} path={active.id} value={active.text} theme={light ? 'vs' : 'vs-dark'} onChange={v => updateText(v ?? '')} onMount={(e, monaco) => {
                 editorRef.current = e; monacoRef.current = monaco; setEditorReady(true);
                 e.onDidScrollChange(syncEditorScroll);
-              }} options={{ automaticLayout: true, minimap: { enabled: false }, fontSize: 14, lineHeight: 23, padding: { top: 15 }, scrollBeyondLastLine: false, wordWrap: 'on', fontFamily: 'Menlo, Consolas, monospace', renderWhitespace: 'selection' }}/></div>
+              }} options={{ automaticLayout: true, minimap: { enabled: false }, fontSize, lineHeight: Math.round(fontSize * 1.64), padding: { top: 15 }, scrollBeyondLastLine: false, wordWrap: 'on', fontFamily: 'Menlo, Consolas, monospace', renderWhitespace: 'selection' }}/></div>
             </section>
             {preview && canPreview && <>
               <div className="divider" onPointerDown={startResize} onPointerMove={resize} role="separator" aria-label={t('resize')} aria-orientation="vertical"/>
@@ -427,8 +482,11 @@ export default function App() {
       {aiOpen && <AiPanel settings={aiSettings} onSettings={() => setAiSettingsOpen(true)} onClose={() => setAiOpen(false)}
         capture={captureAi} apply={applyAi} light={light} onUsage={setAiUsage}/>}
     </div>
-    <footer className="status"><span><i/> DevSplit local</span>
+    <footer className="status"><span><i/> {!active ? (locale === 'es' ? 'Listo' : 'Ready')
+      : !active.path || active.text !== active.savedText ? (locale === 'es' ? 'Sin guardar' : 'Unsaved') : (locale === 'es' ? 'Guardado' : 'Saved')}</span>
       <div className="status-right">{aiUsage && <span>IA · {locale === 'es' ? 'Tokens' : 'Tokens'}: {aiUsage.input === null || aiUsage.output === null ? '—' : aiUsage.input + aiUsage.output}</span>}
+        {native.desktop && <span title={locale === 'es' ? 'RAM aproximada del proceso y sus hijos. Puede excluir procesos WebView administrados por el sistema.' : 'Approximate process and child RAM. System-managed WebView processes may be excluded.'}>
+          RAM ≈ {memoryBytes === null ? '—' : Math.round(memoryBytes / 1048576) + ' MiB'}</span>}
         {native.desktop ? <button className="coffee-link" onClick={() => void openCoffee()}>{locale === 'es' ? '☕ Invítame a un cafecito' : '☕ Buy me a coffee'}</button>
           : <a className="coffee-link" href="https://cafecito.app/ronda-app" target="_blank" rel="noopener noreferrer">{locale === 'es' ? '☕ Invítame a un cafecito' : '☕ Buy me a coffee'}</a>}
         <span>{active ? language : locale === 'es' ? 'Sin archivo' : 'No file'}</span>
@@ -467,5 +525,6 @@ export default function App() {
       onSave={encoding => { void saveFile(false, encoding).then(ok => { if (ok) setEncodingOpen(false); }); }}
       onReopen={encoding => void reopenEncoding(encoding)}/>}
     {gitOpen && <GitPanel root={session.root} onRoot={root => setSession(s => ({ ...s, root }))} onClose={() => setGitOpen(false)}/>}
+    {printDoc && <PrintDocument doc={printDoc} onClose={finishPrint}/>}
   </div>;
 }

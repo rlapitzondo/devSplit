@@ -20,6 +20,7 @@ Verify the download against [SHA256SUMS](https://github.com/rlapitzondo/devSplit
 
 - Tabs, folder explorer, new files and local saving.
 - Save As, close all tabs, selectable text encoding and hidden file browsing.
+- PDF export through printing, adjustable editor text size and approximate RAM in the status bar.
 - Git panel with branch, changes, staging, commit, push and GitHub remote access.
 - Syntax highlighting, find and replace, command palette and formatting where supported.
 - Markdown tables, lists, links and Mermaid diagrams.

@@ -28,5 +28,5 @@
 .coffee-link { color: var(--accent); text-decoration: none; white-space: nowrap; }
 .coffee-link:hover { text-decoration: underline; }
 @media (max-width: 850px) {
-  .ai-panel { position: absolute; z-index: 10; right: 0; top: 58px; bottom: 26px; box-shadow: -8px 0 20px #0003; max-width: 90vw; }
+  .ai-panel { position: absolute; z-index: 10; right: 0; top: var(--topbar-height, 58px); bottom: 26px; box-shadow: -8px 0 20px #0003; max-width: 90vw; }
 }

@@ -41,4 +41,5 @@ export const gitStatus = (root: string) => call<GitStatus>('git_status', { root 
 export const gitAction = (root: string, action: string, path?: string, message?: string) =>
   call<void>('git_action', { root, action, path, message });
 export const gitOpenGithub = (root: string) => call<void>('git_open_github', { root });
+export const processMemory = () => call<number>('process_memory', {});
 export const basename = (path: string) => path.split(/[\\/]/).filter(Boolean).pop() ?? path;

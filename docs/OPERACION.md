@@ -23,6 +23,10 @@ La vista Markdown sincroniza el desplazamiento proporcional de ambos paneles. Lo
 
 ## Sesión y preferencias
 
+El tamaño del texto se ajusta con A− y A+ junto a Guardar en la barra superior. La preferencia se conserva localmente. La barra inferior muestra el estado del archivo, su codificación y la RAM aproximada del proceso y sus hijos. Los procesos WebView administrados por el sistema pueden quedar fuera del cálculo.
+
+PDF abre el diálogo de impresión para guardar el archivo activo como PDF. Markdown se renderiza con formato. Los demás archivos se imprimen como texto. Las imágenes remotas se omiten en la impresión.
+
 La barra inferior permite guardar con UTF-8, UTF-8 BOM, UTF-16 LE/BE, Windows-1252 o ISO-8859-1. Al abrir, se detecta el BOM o UTF-8 y se usa Windows-1252 como alternativa. Reabrir con codificación permite corregir la detección. Si un carácter no cabe en la codificación elegida, el guardado se rechaza para evitar pérdida de datos.
 
 El diálogo de apertura incluye Mostrar archivos ocultos. Git usa el ejecutable y las credenciales del sistema. Abrí una carpeta de repositorio, elegí Git, prepará los cambios y creá un commit. Push requiere confirmación y envía la rama actual a origin.
@@ -70,6 +74,10 @@ React owns tabs and workspace state. Monaco edits each document, and previews pr
 Markdown panes synchronize scrolling proportionally. YAML syntax errors are marked in the editor. Internal Monaco and Swagger controls may appear in English.
 
 ## Session and preferences
+
+Use A− and A+ next to Save in the top bar to adjust editor text. The preference is stored locally. The bottom bar shows file status, encoding and approximate process-tree RAM. System-managed WebView processes may be excluded.
+
+PDF opens the print dialog to save the active file as PDF. Markdown is rendered with formatting. Other files print as text. Remote images are omitted from printing.
 
 The bottom bar lets you save as UTF-8, UTF-8 BOM, UTF-16 LE/BE, Windows-1252 or ISO-8859-1. Opening detects BOM or UTF-8 and falls back to Windows-1252. Reopen with encoding to correct detection. Saving rejects characters unavailable in the selected encoding to prevent data loss.
 

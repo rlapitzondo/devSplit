@@ -6,6 +6,7 @@ mod ai;
 mod text_encoding;
 mod file_browser;
 mod git;
+mod memory;
 mod log_reader;
 mod log_commands;
 
@@ -81,6 +82,7 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .manage(log_commands::Views::default())
+        .manage(memory::Memory::default())
         .setup(|app| {
             logs::initialize(app);
             Ok(())
@@ -89,6 +91,7 @@ pub fn run() {
             list_directory, read_file, write_file, open_coffee,
             text_encoding::read_encoded_file, text_encoding::write_encoded_file, file_browser::browse_directory,
             git::git_status, git::git_action, git::git_open_github,
+            memory::process_memory,
             logs::append_log, logs::read_logs, logs::clear_logs,
             ai::ai_set_key, ai::ai_key_status, ai::ai_delete_key, ai::ai_request,
             log_commands::open_log, log_commands::log_status, log_commands::log_page, log_commands::close_log

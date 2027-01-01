@@ -6,9 +6,10 @@ export const helpTopics: Topic[] = [
     ['Usá Nuevo archivo para crear una pestaña. Guardar escribe el contenido en disco. Si el archivo es nuevo, elegí su ubicación. Un punto en la pestaña indica cambios sin guardar.', 'Use New file to create a tab. Save writes content to disk. For a new file, choose a location. A dot on the tab indicates unsaved changes.'],
   ] },
   { title: ['Editor y pestañas', 'Editor and tabs'], steps: [
+    ['Usá A− y A+ en la barra superior junto a Guardar para ajustar el texto del editor. El tamaño central restablece 14 px. También podés usar Cmd/Ctrl + +, − o 0.', 'Use A− and A+ in the top bar next to Save to adjust editor text. The middle size resets to 14 px. You can also use Cmd/Ctrl + +, − or 0.'],
     ['El editor muestra números de línea y colorea la sintaxis según la extensión. Podés seleccionar texto, buscar dentro del archivo y usar Deshacer o Rehacer.', 'The editor shows line numbers and highlights syntax by file extension. Select text, find within the file, and use Undo or Redo.'],
     ['Cambiá de archivo desde las pestañas. Cerrá una pestaña con su botón de cierre y revisá los cambios pendientes antes de descartarlos.', 'Switch files using tabs. Close a tab with its close button and review unsaved changes before discarding them.'],
-    ['Guardar como elige otra ruta con Cmd/Ctrl + Shift + S. Cerrar todos pide confirmación si hay cambios sin guardar. Al abrir un archivo podés activar Mostrar archivos ocultos.', 'Save as chooses another path with Cmd/Ctrl + Shift + S. Close all asks for confirmation if changes are unsaved. When opening a file, enable Show hidden files to see hidden entries.'],
+    ['Guardar como elige otra ruta con Cmd/Ctrl + Shift + S. Guardar todo guarda las pestañas pendientes y pide una ruta para cada archivo nuevo. Cerrar todo pide confirmación si hay cambios sin guardar. Al abrir un archivo podés activar Mostrar archivos ocultos.', 'Save as chooses another path with Cmd/Ctrl + Shift + S. Save all saves pending tabs and asks for a path for each new file. Close all asks for confirmation if changes are unsaved. When opening a file, enable Show hidden files to see hidden entries.'],
     ['Hacé clic en la codificación de la barra inferior. Elegí UTF-8, UTF-8 BOM, UTF-16, Windows-1252 o ISO-8859-1. Guardar con codificación convierte el archivo; Reabrir vuelve a leerlo desde el disco.', 'Click the encoding in the bottom bar. Choose UTF-8, UTF-8 BOM, UTF-16, Windows-1252 or ISO-8859-1. Save with encoding converts the file; Reopen reads it from disk again.'],
   ] },
   { title: ['Git y GitHub', 'Git and GitHub'], steps: [
@@ -20,6 +21,7 @@ export const helpTopics: Topic[] = [
     ['El botón </> abre los comandos. También podés usar Cmd/Ctrl + Shift + P. Escribí para filtrar acciones como guardar, cambiar el tema o abrir el visor de logs.', 'The </> button opens commands. You can also use Cmd/Ctrl + Shift + P. Type to filter actions such as saving, changing theme or opening the log viewer.'],
   ] },
   { title: ['Markdown y vista previa', 'Markdown and preview'], steps: [
+    ['Para guardar como PDF, pulsá PDF en la barra superior. Elegí Guardar como PDF en el diálogo de impresión del sistema. Markdown se imprime con formato; otros archivos de texto se imprimen como texto.', 'To save as PDF, select PDF in the top bar. Choose Save as PDF in the system print dialog. Markdown is formatted; other text files are printed as text.'],
     ['Abrí un archivo .md para ver el texto y la vista previa lado a lado. Escribí títulos con #, listas y tablas en Markdown. Arrastrá el separador para ajustar el ancho.', 'Open a .md file to see text and preview side by side. Write headings with #, lists and tables in Markdown. Drag the divider to adjust the width.'],
     ['La vista previa se actualiza al editar. El botón Vista previa permite ocultarla o mostrarla.', 'Preview updates as you edit. Use the Preview button to hide or show it.'],
   ] },

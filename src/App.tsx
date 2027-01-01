@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Editor, { type Monaco } from '@monaco-editor/react';
 import type { editor } from 'monaco-editor';
 import { stringify } from 'yaml';
+import { version } from '../package.json';
 import './monaco';
 import { Icon } from './components/Icon';
 import { Preview } from './components/Preview';
@@ -325,7 +326,7 @@ export default function App() {
 
   return <div className="app">
     <header className="topbar">
-      <div className="brand"><span className="brand-mark"><Icon name="split" size={22}/></span><strong>DevSplit</strong><span className="version">0.1</span></div>
+      <div className="brand"><span className="brand-mark"><Icon name="split" size={22}/></span><strong>DevSplit</strong><span className="version">{version}</span></div>
       <div className="top-actions">
         <button className="quick" onClick={() => showPalette('files')}><Icon name="search" size={16}/><span>{t('searchFile')}</span><kbd>⌘ P</kbd></button>
         <button className="icon-button" title={t('commands')} onClick={() => showPalette('commands')}><Icon name="code"/></button>

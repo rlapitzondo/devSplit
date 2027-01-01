@@ -6,6 +6,7 @@ export const helpTopics: Topic[] = [
     ['Usá Nuevo archivo para crear una pestaña. Guardar escribe el contenido en disco. Si el archivo es nuevo, elegí su ubicación. Un punto en la pestaña indica cambios sin guardar.', 'Use New file to create a tab. Save writes content to disk. For a new file, choose a location. A dot on the tab indicates unsaved changes.'],
   ] },
   { title: ['Editor y pestañas', 'Editor and tabs'], steps: [
+    ['Usá el primer ícono junto a Menú para ocultar o mostrar el explorador lateral.', 'Use the first icon next to Menu to hide or show the side explorer.'],
     ['Usá A− y A+ en el encabezado del editor para ajustar el texto. El tamaño central restablece 14 px. También podés usar Cmd/Ctrl + +, − o 0.', 'Use A− and A+ in the editor header to adjust text. The middle size resets to 14 px. You can also use Cmd/Ctrl + +, − or 0.'],
     ['El editor muestra números de línea y colorea la sintaxis según la extensión. Podés seleccionar texto, buscar dentro del archivo y usar Deshacer o Rehacer.', 'The editor shows line numbers and highlights syntax by file extension. Select text, find within the file, and use Undo or Redo.'],
     ['Cambiá de archivo desde las pestañas. Cerrá una pestaña con su botón de cierre y revisá los cambios pendientes antes de descartarlos.', 'Switch files using tabs. Close a tab with its close button and review unsaved changes before discarding them.'],

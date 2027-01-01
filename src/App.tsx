@@ -417,11 +417,15 @@ export default function App() {
   }
 
   return <div className="app">
-    <header className={`topbar ${sidebar ? 'with-sidebar' : ''}`} ref={headerRef}>
+    <header className="topbar" ref={headerRef}>
       <button className="brand brand-button" title={locale === 'es' ? 'Acerca de DevSplit' : 'About DevSplit'}
         aria-label={locale === 'es' ? 'Acerca de DevSplit' : 'About DevSplit'} onClick={() => setAbout(true)}>
         <span className="brand-mark"><Icon name="split" size={22}/></span><strong>DevSplit</strong><span className="version">{version}</span></button>
       <div className="top-actions">
+        <button className="icon-button explorer-toggle" aria-expanded={sidebar} aria-controls={sidebar ? 'file-explorer' : undefined}
+          title={t('toggleExplorer')} aria-label={t('toggleExplorer')} onClick={() => setSidebar(value => !value)}>
+          <Icon name="panel" size={18}/>
+        </button>
         <ToolbarMenu label={locale === 'es' ? 'Menú' : 'Menu'} groups={[
           { label: locale === 'es' ? 'Archivo' : 'File', items: [
             { label: t('save'), shortcut: '⌘/Ctrl S', disabled: !active, action: () => void saveFile() },
@@ -451,7 +455,7 @@ export default function App() {
       </div>
     </header>
     <div className="workspace">
-      {sidebar && <aside className="sidebar">
+      {sidebar && <aside className="sidebar" id="file-explorer">
         <div className="side-title"><span>{t('explorer').toUpperCase()}</span><button className="icon-button" title={t('newFile')} onClick={newFile}><Icon name="plus" size={16}/></button></div>
         <div className="project-title"><Icon name="folder" size={17}/><span>{session.root ? native.basename(session.root) : t('examples')}</span></div>
         <div className="tree">
@@ -465,7 +469,6 @@ export default function App() {
       </aside>}
       <main className="main">
         <div className="tabs">
-          <button className="icon-button panel-toggle" title={t('toggleExplorer')} onClick={() => setSidebar(v => !v)}><Icon name="panel" size={17}/></button>
           {session.docs.map(d => <div key={d.id} className={`tab ${active?.id === d.id ? 'active' : ''}`}>
             <button className="tab-select" onClick={() => setSession(s => ({ ...s, active: d.id }))}><FileIcon name={d.name}/>{d.name}</button>
             <button className="tab-close" title={t(d.text !== d.savedText ? 'dirty' : 'close')} onClick={() => closeFile(d.id)}>

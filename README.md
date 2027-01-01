@@ -19,6 +19,7 @@ Verificá la descarga con [SHA256SUMS](https://github.com/rlapitzondo/devSplit/r
 ## Funciones
 
 - Pestañas, explorador de carpetas, archivos nuevos y guardado en disco.
+- La barra superior agrupa las acciones de archivo en Menú. Hacé clic en DevSplit para ver la versión, el repositorio y la licencia.
 - Guardar como, cierre de todas las pestañas, codificación seleccionable y apertura de archivos ocultos.
 - Exportación a PDF mediante impresión, tamaño de texto ajustable y RAM aproximada en la barra de estado.
 - Panel Git con rama, cambios, preparación, commit, push y acceso al remoto de GitHub.

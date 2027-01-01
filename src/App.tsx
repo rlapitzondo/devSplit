@@ -7,6 +7,9 @@ import './monaco';
 import { Icon } from './components/Icon';
 import { Preview } from './components/Preview';
 import { CsvPreview } from './components/CsvPreview';
+import { ToolbarMenu } from './components/ToolbarMenu';
+import { AboutDialog } from './components/AboutDialog';
+import { ProjectLink } from './components/ProjectLink';
 import { HelpDialog } from './components/HelpDialog';
 import { LogViewer } from './components/LogViewer';
 import { AiPanel, type Snapshot } from './components/AiPanel';
@@ -70,6 +73,7 @@ function TreeItem({ entry, depth, activePath, onOpen }: {
 export default function App() {
   const { locale, setLocale, t } = useI18n();
   const [help, setHelp] = useState(false);
+  const [about, setAbout] = useState(false);
   const [logViewer, setLogViewer] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
   const [aiSettingsOpen, setAiSettingsOpen] = useState(false);
@@ -358,6 +362,7 @@ export default function App() {
     { name: t('toggleExplorer'), action: () => setSidebar(v => !v), key: '' },
     { name: t('theme'), action: () => setLight(v => !v), key: '' },
     { name: t('help'), action: () => setHelp(true), key: 'F1' },
+    { name: locale === 'es' ? 'Acerca de DevSplit' : 'About DevSplit', action: () => setAbout(true), key: '' },
     { name: t('logViewer'), action: () => setLogViewer(true), key: '' },
     { name: locale === 'es' ? 'Panel de IA' : 'AI panel', action: () => setAiOpen(v => !v), key: '' },
     { name: locale === 'es' ? 'Configurar IA' : 'AI settings', action: () => setAiSettingsOpen(true), key: '' },
@@ -368,6 +373,7 @@ export default function App() {
   useEffect(() => {
     function keydown(e: KeyboardEvent) {
       if (logViewer) return;
+      if (about) { if (e.key === 'Escape') { e.preventDefault(); setAbout(false); } return; }
       if (fileBrowser || encodingOpen || gitOpen) {
         if (e.key === 'Escape') { setFileBrowser(false); setEncodingOpen(false); setGitOpen(false); }
         return;
@@ -412,30 +418,37 @@ export default function App() {
 
   return <div className="app">
     <header className="topbar" ref={headerRef}>
-      <div className="brand"><span className="brand-mark"><Icon name="split" size={22}/></span><strong>DevSplit</strong><span className="version">{version}</span></div>
+      <button className="brand brand-button" title={locale === 'es' ? 'Acerca de DevSplit' : 'About DevSplit'}
+        aria-label={locale === 'es' ? 'Acerca de DevSplit' : 'About DevSplit'} onClick={() => setAbout(true)}>
+        <span className="brand-mark"><Icon name="split" size={22}/></span><strong>DevSplit</strong><span className="version">{version}</span></button>
       <div className="top-actions">
         <button className="quick" onClick={() => showPalette('files')}><Icon name="search" size={16}/><span>{t('searchFile')}</span><kbd>⌘ P</kbd></button>
-        <div className="file-actions">
-          <button className="tool-button" disabled={!active} title={t('saveFile')} onClick={() => void saveFile()}><Icon name="save" size={16}/><span>{t('save')}</span></button>
-          <button className="tool-button" disabled={!active} onClick={() => void saveFile(true)}>{t('saveAs')}</button>
-          <button className="tool-button" disabled={!session.docs.length} onClick={() => void saveAll()}>{locale === 'es' ? 'Guardar todo' : 'Save all'}</button>
-          <button className="tool-button" disabled={!session.docs.length} onClick={closeAll}>{locale === 'es' ? 'Cerrar todo' : 'Close all'}</button>
-          <button className="tool-button" disabled={!active} title={locale === 'es' ? 'Exportar PDF mediante impresión' : 'Export PDF via print dialog'}
-            onClick={() => { if (active) setPrintDoc({ ...active }); }}>{locale === 'es' ? 'Exportar PDF' : 'Export PDF'}</button>
-          <div className="font-controls" aria-label={locale === 'es' ? 'Tamaño del texto' : 'Text size'}>
+        <ToolbarMenu label={locale === 'es' ? 'Menú' : 'Menu'} groups={[
+          { label: locale === 'es' ? 'Archivo' : 'File', items: [
+            { label: t('save'), shortcut: '⌘/Ctrl S', disabled: !active, action: () => void saveFile() },
+            { label: t('saveAs'), shortcut: '⌘/Ctrl ⇧ S', disabled: !active, action: () => void saveFile(true) },
+            { label: locale === 'es' ? 'Guardar todo' : 'Save all', disabled: !session.docs.length, action: () => void saveAll() },
+            { label: locale === 'es' ? 'Cerrar todo' : 'Close all', disabled: !session.docs.length, action: closeAll },
+            { label: locale === 'es' ? 'Exportar PDF' : 'Export PDF', disabled: !active, action: () => { if (active) setPrintDoc({ ...active }); } },
+          ] },
+          { label: locale === 'es' ? 'Herramientas' : 'Tools', items: [
+            { label: t('commands'), shortcut: '⌘/Ctrl ⇧ P', action: () => showPalette('commands') },
+            { label: locale === 'es' ? 'Panel de IA' : 'AI panel', action: () => setAiOpen(value => !value) },
+            { label: locale === 'es' ? 'Configurar IA' : 'AI settings', action: () => setAiSettingsOpen(true) },
+            { label: locale === 'es' ? 'Acerca de DevSplit' : 'About DevSplit', action: () => setAbout(true) },
+          ] },
+        ]}/>
+        <div className="font-controls" aria-label={locale === 'es' ? 'Tamaño del texto' : 'Text size'}>
             <button title={locale === 'es' ? 'Reducir texto' : 'Decrease text size'} disabled={fontSize <= 10} onClick={() => setFontSize(s => Math.max(10, s - 1))}>A−</button>
             <button title={locale === 'es' ? 'Restablecer tamaño' : 'Reset text size'} onClick={() => setFontSize(14)}>{fontSize}px</button>
             <button title={locale === 'es' ? 'Aumentar texto' : 'Increase text size'} disabled={fontSize >= 32} onClick={() => setFontSize(s => Math.min(32, s + 1))}>A+</button>
           </div>
-          {canPreview && <button className={`tool-button ${preview ? 'enabled' : ''}`} onClick={() => setPreview(v => !v)}><Icon name="split" size={16}/><span>{t('preview')}</span></button>}
-        </div>
-        <button className="icon-button" title={t('commands')} onClick={() => showPalette('commands')}><Icon name="code"/></button>
+        {canPreview && <button className={`tool-button ${preview ? 'enabled' : ''}`} onClick={() => setPreview(v => !v)}><Icon name="split" size={16}/><span>{t('preview')}</span></button>}
         <button className="icon-button ai-toggle" title="Git / GitHub" onClick={() => setGitOpen(true)}>Git</button>
         <select className="language-select" aria-label={t('language')} value={locale} onChange={e => setLocale(e.target.value as Locale)}><option value="es">ES</option><option value="en">EN</option></select>
         <button className="icon-button" title={t(light ? 'dark' : 'light')} onClick={() => setLight(v => !v)}><Icon name={light ? 'moon' : 'sun'}/></button>
         <button className="icon-button" title={t('help')} onClick={() => setHelp(true)}><Icon name="help"/></button>
         <button className="icon-button" title={t('logViewer')} onClick={() => setLogViewer(true)}><Icon name="logs"/></button>
-        <button className="icon-button ai-toggle" title={locale === 'es' ? 'Panel de IA' : 'AI panel'} aria-pressed={aiOpen} onClick={() => setAiOpen(v => !v)}>IA</button>
       </div>
     </header>
     <div className="workspace">
@@ -488,6 +501,9 @@ export default function App() {
     </div>
     <footer className="status"><span><i/> {!active ? (locale === 'es' ? 'Listo' : 'Ready')
       : !active.path || active.text !== active.savedText ? (locale === 'es' ? 'Sin guardar' : 'Unsaved') : (locale === 'es' ? 'Guardado' : 'Saved')}</span>
+      <ProjectLink className="repository-link" kind="repository" onError={() => setNotice(locale === 'es' ? 'No se pudo abrir GitHub.' : 'Could not open GitHub.')}>
+        {locale === 'es' ? 'Repositorio en GitHub' : 'GitHub repository'} <span aria-hidden="true">↗</span>
+      </ProjectLink>
       <div className="status-right">{aiUsage && <span>IA · {locale === 'es' ? 'Tokens' : 'Tokens'}: {aiUsage.input === null || aiUsage.output === null ? '—' : aiUsage.input + aiUsage.output}</span>}
         {native.desktop && <span title={locale === 'es' ? 'RAM aproximada del proceso y sus hijos. Puede excluir procesos WebView administrados por el sistema.' : 'Approximate process and child RAM. System-managed WebView processes may be excluded.'}>
           RAM ≈ {memoryBytes === null ? '—' : Math.round(memoryBytes / 1048576) + ' MiB'}</span>}
@@ -502,6 +518,7 @@ export default function App() {
       if (file.size > 10 * 1024 * 1024) { setNotice(t('tooLarge')); return; }
       addDocument(makeDocument(file.name, await file.text())); e.target.value = '';
     }}/>
+    {about && <AboutDialog onClose={() => setAbout(false)} onLinkError={() => setNotice(locale === 'es' ? 'No se pudo abrir el enlace.' : 'Could not open the link.')}/>}
     {notice && <div className="notice" role="status">{notice}<button onClick={() => setNotice('')}><Icon name="close" size={14}/></button></div>}
     {palette && <div className="overlay" onMouseDown={() => setPalette(null)}>
       <div className="palette" role="dialog" aria-modal="true" aria-label={t(palette === 'files' ? 'searchFile' : 'searchCommand')} onMouseDown={e => e.stopPropagation()}>

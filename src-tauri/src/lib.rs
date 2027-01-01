@@ -15,6 +15,16 @@ fn open_coffee() -> Result<(), String> {
     open_external("https://cafecito.app/ronda-app")
 }
 
+#[tauri::command]
+fn open_project_github() -> Result<(), String> {
+    open_external("https://github.com/rlapitzondo/devSplit")
+}
+
+#[tauri::command]
+fn open_project_license() -> Result<(), String> {
+    open_external("https://github.com/rlapitzondo/devSplit/blob/main/LICENSE")
+}
+
 fn open_external(url: &str) -> Result<(), String> {
     #[cfg(target_os = "macos")]
     let mut command = std::process::Command::new("open");
@@ -100,7 +110,7 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
-            list_directory, read_file, write_file, write_excel_file, open_coffee,
+            list_directory, read_file, write_file, write_excel_file, open_coffee, open_project_github, open_project_license,
             text_encoding::read_encoded_file, text_encoding::write_encoded_file, file_browser::browse_directory,
             git::git_status, git::git_action, git::git_open_github,
             memory::process_memory,

@@ -8,6 +8,7 @@ const paths: Record<string, React.ReactNode> = {
   plus: <path d="M12 5v14M5 12h14"/>,
   close: <path d="m6 6 12 12M18 6 6 18"/>,
   save: <><path d="M4 4h13l3 3v13H4z"/><path d="M8 4v6h8V4M8 20v-7h8v7"/></>,
+  menu: <path d="M4 7h16M4 12h16M4 17h16"/>,
   chevron: <path d="m9 6 6 6-6 6"/>,
   code: <><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-13-2 16"/></>,
   eye: <><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></>,

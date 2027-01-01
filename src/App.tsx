@@ -7,6 +7,9 @@ import { Icon } from './components/Icon';
 import { Preview } from './components/Preview';
 import { HelpDialog } from './components/HelpDialog';
 import { LogViewer } from './components/LogViewer';
+import { AiPanel, type Snapshot } from './components/AiPanel';
+import { AiSettingsDialog } from './components/AiSettings';
+import { loadSettings } from './lib/ai';
 import { useI18n, type Locale } from './lib/i18n';
 import { log, reportError } from './lib/log';
 import { languageFor, makeDocument, parseStructured, samples, yamlDiagnostics, type Document, type Entry } from './lib/documents';
@@ -61,11 +64,16 @@ export default function App() {
   const { locale, setLocale, t } = useI18n();
   const [help, setHelp] = useState(false);
   const [logViewer, setLogViewer] = useState(false);
+  const [aiOpen, setAiOpen] = useState(false);
+  const [aiSettingsOpen, setAiSettingsOpen] = useState(false);
+  const [aiSettings, setAiSettings] = useState(loadSettings);
+  const [aiUsage, setAiUsage] = useState<{ input: number | null; output: number | null } | null>(null);
   const [session, setSession] = useState<Session>(loadSession);
   const [entries, setEntries] = useState<Entry[]>([]);
   const [fileIndex, setFileIndex] = useState<Entry[]>([]);
   const [palette, setPalette] = useState<Palette>(null);
   const [query, setQuery] = useState('');
+  const [paletteIndex, setPaletteIndex] = useState(0);
   const [preview, setPreview] = useState(true);
   const [sidebar, setSidebar] = useState(true);
   const [light, setLight] = useState(() => {
@@ -86,6 +94,32 @@ export default function App() {
   const languageRef = useRef(language);
   languageRef.current = language;
   const canPreview = ['markdown', 'yaml', 'json'].includes(language);
+
+  function captureAi(scope: 'selection' | 'file'): Snapshot | null {
+    const model = editorRef.current?.getModel();
+    if (!active || !model || model.getValue() !== active.text) return null;
+    const selection = editorRef.current?.getSelection();
+    if (scope === 'selection' && (!selection || selection.isEmpty())) return null;
+    return { id: active.id, name: active.name, text: active.text,
+      start: scope === 'file' ? 0 : model.getOffsetAt(selection!.getStartPosition()),
+      end: scope === 'file' ? active.text.length : model.getOffsetAt(selection!.getEndPosition()) };
+  }
+  function applyAi(snapshot: Snapshot, replacement: string): boolean {
+    const ed = editorRef.current, model = ed?.getModel();
+    if (!active || active.id !== snapshot.id || active.text !== snapshot.text || !ed || !model || model.getValue() !== snapshot.text) return false;
+    const start = model.getPositionAt(snapshot.start), end = model.getPositionAt(snapshot.end);
+    ed.pushUndoStop();
+    const ok = ed.executeEdits('devsplit-ai', [{ range: { startLineNumber: start.lineNumber, startColumn: start.column,
+      endLineNumber: end.lineNumber, endColumn: end.column }, text: replacement }]);
+    ed.pushUndoStop();
+    return ok;
+  }
+  async function openCoffee() {
+    try {
+      const { invoke } = await import('@tauri-apps/api/core');
+      await invoke('open_coffee');
+    } catch { setNotice(locale === 'es' ? 'No se pudo abrir Cafecito.' : 'Could not open Cafecito.'); }
+  }
 
   useEffect(() => {
     const monaco = monacoRef.current;
@@ -225,7 +259,7 @@ export default function App() {
       return { ...s, docs, active: s.active === id ? (docs[Math.min(index, docs.length - 1)]?.id ?? '') : s.active };
     });
   }
-  function showPalette(mode: Exclude<Palette, null>) { setQuery(''); setPalette(mode); }
+  function showPalette(mode: Exclude<Palette, null>) { setQuery(''); setPaletteIndex(0); setPalette(mode); }
   function convert() {
     if (!active || !['yaml', 'json'].includes(language)) return;
     const parsed = parseStructured(active.text, language);
@@ -247,6 +281,8 @@ export default function App() {
     { name: t('theme'), action: () => setLight(v => !v), key: '' },
     { name: t('help'), action: () => setHelp(true), key: 'F1' },
     { name: t('logViewer'), action: () => setLogViewer(true), key: '' },
+    { name: locale === 'es' ? 'Panel de IA' : 'AI panel', action: () => setAiOpen(v => !v), key: '' },
+    { name: locale === 'es' ? 'Configurar IA' : 'AI settings', action: () => setAiSettingsOpen(true), key: '' },
     { name: t('replace'), action: () => editorRef.current?.getAction('editor.action.startFindReplaceAction')?.run(), key: '' },
     { name: t('format'), action: () => editorRef.current?.getAction('editor.action.formatDocument')?.run(), key: '' },
     ...(active && ['yaml', 'json'].includes(language) ? [{ name: t('convert'), action: convert, key: '' }] : []),
@@ -254,6 +290,8 @@ export default function App() {
   useEffect(() => {
     function keydown(e: KeyboardEvent) {
       if (logViewer) return;
+      if (aiSettingsOpen) { if (e.key === 'Escape') setAiSettingsOpen(false); return; }
+      if (document.querySelector('.ai-diff')) return;
       if (e.key === 'F1') { e.preventDefault(); setHelp(true); return; }
       if (e.key === 'Escape' && help) { e.preventDefault(); setHelp(false); return; }
       if (e.key === 'Escape' && palette) { e.preventDefault(); setPalette(null); return; }
@@ -295,6 +333,7 @@ export default function App() {
         <button className="icon-button" title={t(light ? 'dark' : 'light')} onClick={() => setLight(v => !v)}><Icon name={light ? 'moon' : 'sun'}/></button>
         <button className="icon-button" title={t('help')} onClick={() => setHelp(true)}><Icon name="help"/></button>
         <button className="icon-button" title={t('logViewer')} onClick={() => setLogViewer(true)}><Icon name="logs"/></button>
+        <button className="icon-button ai-toggle" title={locale === 'es' ? 'Panel de IA' : 'AI panel'} aria-pressed={aiOpen} onClick={() => setAiOpen(v => !v)}>IA</button>
       </div>
     </header>
     <div className="workspace">
@@ -347,8 +386,15 @@ export default function App() {
           </div>
         </> : <div className="empty"><Icon name="split" size={36}/><h2>{t('workspace')}</h2><p>{t('empty')}</p><button onClick={newFile}>{t('newFile')}</button><button onClick={openFile}>{t('openFile')}</button></div>}
       </main>
+      {aiOpen && <AiPanel settings={aiSettings} onSettings={() => setAiSettingsOpen(true)} onClose={() => setAiOpen(false)}
+        capture={captureAi} apply={applyAi} light={light} onUsage={setAiUsage}/>}
     </div>
-    <footer className="status"><span><i/> DevSplit local</span><span>{active ? language : 'Sin archivo'} <b>·</b> UTF-8</span></footer>
+    <footer className="status"><span><i/> DevSplit local</span>
+      <div className="status-right">{aiUsage && <span>IA · {locale === 'es' ? 'Tokens' : 'Tokens'}: {aiUsage.input === null || aiUsage.output === null ? '—' : aiUsage.input + aiUsage.output}</span>}
+        {native.desktop ? <button className="coffee-link" onClick={() => void openCoffee()}>{locale === 'es' ? '☕ Invítame a un cafecito' : '☕ Buy me a coffee'}</button>
+          : <a className="coffee-link" href="https://cafecito.app/ronda-app" target="_blank" rel="noopener noreferrer">{locale === 'es' ? '☕ Invítame a un cafecito' : '☕ Buy me a coffee'}</a>}
+        <span>{active ? language : locale === 'es' ? 'Sin archivo' : 'No file'} <b>·</b> UTF-8</span></div>
+    </footer>
     <input ref={fileInput} type="file" hidden onChange={async e => {
       const file = e.target.files?.[0]; if (!file) return;
       if (file.size > 10 * 1024 * 1024) { setNotice(t('tooLarge')); return; }
@@ -356,14 +402,25 @@ export default function App() {
     }}/>
     {notice && <div className="notice" role="status">{notice}<button onClick={() => setNotice('')}><Icon name="close" size={14}/></button></div>}
     {palette && <div className="overlay" onMouseDown={() => setPalette(null)}>
-      <div className="palette" onMouseDown={e => e.stopPropagation()}>
-        <input autoFocus placeholder={t(palette === 'files' ? 'searchFile' : 'searchCommand') + '…'} value={query} onChange={e => setQuery(e.target.value)} onKeyDown={e => {
-          if (e.key === 'Enter' && choices[0]) { setPalette(null); void choices[0].action(); }
-        }}/>
-        <div className="palette-list">{choices.length ? choices.map((c, i) => <button key={i} onClick={() => { setPalette(null); void c.action(); }}><span>{c.name}</span><small>{c.detail}</small></button>) : <p>{t('noResults')}</p>}</div>
+      <div className="palette" role="dialog" aria-modal="true" aria-label={t(palette === 'files' ? 'searchFile' : 'searchCommand')} onMouseDown={e => e.stopPropagation()}>
+        <div className="palette-heading"><Icon name={palette === 'files' ? 'file' : 'code'} size={17}/><strong>{t(palette === 'files' ? 'searchFile' : 'searchCommand')}</strong><kbd>Esc</kbd></div>
+        <div className="palette-search"><Icon name="search" size={18}/><input autoFocus role="combobox" aria-expanded="true" aria-controls="palette-results" aria-activedescendant={choices[paletteIndex] ? 'palette-option-' + paletteIndex : undefined}
+          placeholder={t(palette === 'files' ? 'searchFile' : 'searchCommand') + '…'} value={query} onChange={e => { setQuery(e.target.value); setPaletteIndex(0); }} onKeyDown={e => {
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+              e.preventDefault(); const next = Math.max(0, Math.min(choices.length - 1, paletteIndex + (e.key === 'ArrowDown' ? 1 : -1)));
+              setPaletteIndex(next); document.getElementById('palette-option-' + next)?.scrollIntoView({ block: 'nearest' });
+            }
+            if (e.key === 'Enter' && choices[paletteIndex]) { setPalette(null); void choices[paletteIndex].action(); }
+          }}/></div>
+        <div className="palette-list" id="palette-results" role="listbox">{choices.length ? choices.map((c, i) => <button key={i} id={'palette-option-' + i} role="option" aria-selected={i === paletteIndex}
+          className={i === paletteIndex ? 'current' : ''} onMouseEnter={() => setPaletteIndex(i)} onClick={() => { setPalette(null); void c.action(); }}>
+          <span className="palette-item-icon"><Icon name={palette === 'files' ? 'file' : 'code'} size={16}/></span><span className="palette-item-text"><strong>{c.name}</strong>{palette === 'files' && c.detail && <small>{c.detail}</small>}</span>
+          {palette === 'commands' && c.detail && <kbd>{c.detail}</kbd>}</button>) : <p>{t('noResults')}</p>}</div>
+        <div className="palette-footer"><span>↑ ↓ {locale === 'es' ? 'Navegar' : 'Navigate'}</span><span>↵ {locale === 'es' ? 'Abrir' : 'Open'}</span><span>{choices.length} {locale === 'es' ? 'resultados' : 'results'}</span></div>
       </div>
     </div>}
     {help && <HelpDialog onClose={() => setHelp(false)}/>}
     {logViewer && <LogViewer onClose={() => setLogViewer(false)}/>}
+    {aiSettingsOpen && <AiSettingsDialog settings={aiSettings} onSave={setAiSettings} onClose={() => setAiSettingsOpen(false)}/>}
   </div>;
 }

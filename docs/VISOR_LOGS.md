@@ -11,7 +11,7 @@ La aplicación indexa el archivo en segundo plano. La barra del visor muestra la
 ## Filtros y colores
 
 - Buscá texto literal, sin distinguir mayúsculas.
-- Filtrá por nivel, o pulsá un contador para activarlo. Los contadores corresponden al archivo indexado.
+- Filtrá por nivel, o pulsá un contador para activarlo. Los botones muestran el nivel y la cantidad de líneas indexadas, por ejemplo ERROR: 222.
 - Las fechas Desde y Hasta buscan fechas con formato AAAA-MM-DD presentes en cada línea. Las líneas sin fecha quedan fuera del filtro de fecha.
 - El visor reconoce errores, excepciones, trazas, advertencias, información y depuración. Una línea con una excepción se clasifica como excepción aunque también incluya ERROR.
 - En Reglas de color podés cambiar los colores de los niveles y agregar hasta 30 palabras o códigos con colores propios. Las reglas se guardan localmente.

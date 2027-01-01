@@ -143,7 +143,7 @@ export function LogViewer({ onClose }: { onClose: () => void }) {
       <div className="log-counts">{levels.map(level => <button key={level} className={`level-${level}`} onClick={() => {
         const f = { ...filters, level: applied.level === level ? 'all' as const : level };
         setFilters(f); setApplied(f); setFollow(false);
-      }}>{level.toUpperCase()} {format(status?.counts[level] ?? 0)}</button>)}</div>
+      }} aria-pressed={applied.level === level}>{level.toUpperCase()}: {format(status?.counts[level] ?? 0)}</button>)}</div>
       <LogRules rules={rules} onChange={updateRules} colors={colors} onColors={updateColors}/>
       <div className="log-nav">
         <button disabled={!history.length || busy} onClick={() => {

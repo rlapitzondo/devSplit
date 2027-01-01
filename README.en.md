@@ -4,6 +4,18 @@ Cross-platform desktop editor for code, Markdown and OpenAPI contracts. TypeScri
 
 [Español](README.md) · [Architecture and operations](docs/OPERACION.md)
 
+## Download and try
+
+Choose your system from the [latest release](https://github.com/rlapitzondo/devSplit/releases/latest). Using DevSplit does not require Node.js or Rust.
+
+| System | Download | Open |
+| --- | --- | --- |
+| macOS Intel or Apple Silicon | [DevSplit-macOS-universal.zip](https://github.com/rlapitzondo/devSplit/releases/latest/download/DevSplit-macOS-universal.zip) | Unzip and open DevSplit.app. |
+| Windows x64 | [DevSplit-Windows-x64.exe](https://github.com/rlapitzondo/devSplit/releases/latest/download/DevSplit-Windows-x64.exe) | Run the file. WebView2 is required. |
+| Linux x64 | [DevSplit-Linux-x64.AppImage](https://github.com/rlapitzondo/devSplit/releases/latest/download/DevSplit-Linux-x64.AppImage) | Make it executable and run it. FUSE may be required. |
+
+Verify the download against [SHA256SUMS](https://github.com/rlapitzondo/devSplit/releases/latest/download/SHA256SUMS). Use `shasum -a 256 file.zip` on macOS, `sha256sum file.AppImage` on Linux or `Get-FileHash file.exe -Algorithm SHA256` in PowerShell. Checksums verify integrity and do not establish publisher identity. Packages do not yet have a distribution certificate signature.
+
 ## Features
 
 - Tabs, folder explorer, new files and local saving.
@@ -12,12 +24,13 @@ Cross-platform desktop editor for code, Markdown and OpenAPI contracts. TypeScri
 - Resizable split preview for Markdown, YAML and JSON. OpenAPI 3 and Swagger 2 contracts use Swagger UI.
 - YAML/JSON conversion into a new tab.
 - Local session recovery, Spanish and English interface, and light and dark themes.
-- Built-in help and an application log viewer with export and clear actions.
+- Searchable, topic-based help and an Editor log with export and clear actions.
+- Configurable AI panel with reviewed edits, tokens and estimated costs. See the [AI guide](docs/IA.md).
 - Large log file viewer with block indexing, filters, colors and live following. See the [viewer guide](docs/VISOR_LOGS.md).
 
 ## Requirements
 
-- Node.js 22.12+ or 24 and npm.
+- Node.js 24 or later and npm.
 - Stable Rust and Cargo.
 - Tauri 2 system prerequisites for macOS, Windows or Linux. See the official Tauri prerequisites guide.
 

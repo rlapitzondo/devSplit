@@ -1,0 +1,32 @@
+.ai-toggle { font-weight: 700; }
+.ai-toggle[aria-pressed="true"] { color: var(--accent); background: var(--selected); }
+.ai-panel { flex: 0 0 330px; width: 330px; min-height: 0; display: flex; flex-direction: column; background: var(--panel); border-left: 1px solid var(--border); }
+.ai-panel-head, .ai-actions, .status-right { display: flex; align-items: center; gap: 8px; }
+.ai-panel-head { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+.ai-panel-head strong { margin-right: auto; }
+.ai-panel-body, .ai-fields { display: flex; flex-direction: column; gap: 12px; }
+.ai-panel-body { padding: 12px; overflow: auto; }
+.ai-panel label, .ai-fields label, .ai-diff label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--muted); }
+.ai-panel select, .ai-panel textarea, .ai-fields input, .ai-fields select, .ai-diff textarea {
+  width: 100%; padding: 8px; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text); font: inherit;
+}
+.ai-panel button, .ai-fields button, .ai-diff button, .ai-panel-head button {
+  padding: 6px 9px; border: 1px solid var(--border); border-radius: 5px;
+}
+.ai-panel button:disabled, .ai-fields button:disabled { opacity: .5; cursor: default; }
+.ai-primary { background: var(--accent); color: var(--bg); font-weight: 600; }
+.ai-panel small, .ai-fields small { color: var(--muted); font-size: 11px; }
+.ai-result { padding: 10px 0; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
+.ai-result p { white-space: pre-wrap; font-size: 13px; }
+.ai-result small { display: block; margin: 4px 0; }
+.ai-overlay { z-index: 30; }
+.ai-dialog { width: min(490px, 94vw); }
+.ai-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ai-diff { width: min(1000px, 94vw); max-height: 90vh; overflow: auto; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+.ai-diff-editor { height: min(40vh, 400px); margin: 10px 0; }
+.ai-diff .ai-actions { justify-content: flex-end; margin-top: 10px; }
+.coffee-link { color: var(--accent); text-decoration: none; white-space: nowrap; }
+.coffee-link:hover { text-decoration: underline; }
+@media (max-width: 850px) {
+  .ai-panel { position: absolute; z-index: 10; right: 0; top: 58px; bottom: 26px; box-shadow: -8px 0 20px #0003; max-width: 90vw; }
+}

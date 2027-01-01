@@ -4,6 +4,18 @@ Editor de escritorio multiplataforma para código, Markdown y contratos OpenAPI.
 
 [English documentation](README.en.md) · [Arquitectura y operación](docs/OPERACION.md)
 
+## Descargar y probar
+
+Elegí tu sistema en la [última versión publicada](https://github.com/rlapitzondo/devSplit/releases/latest). No necesitás Node.js ni Rust para usar DevSplit.
+
+| Sistema | Descarga | Abrir |
+| --- | --- | --- |
+| macOS Intel o Apple Silicon | [DevSplit-macOS-universal.zip](https://github.com/rlapitzondo/devSplit/releases/latest/download/DevSplit-macOS-universal.zip) | Descomprimí y abrí DevSplit.app. |
+| Windows x64 | [DevSplit-Windows-x64.exe](https://github.com/rlapitzondo/devSplit/releases/latest/download/DevSplit-Windows-x64.exe) | Ejecutá el archivo. Requiere WebView2. |
+| Linux x64 | [DevSplit-Linux-x64.AppImage](https://github.com/rlapitzondo/devSplit/releases/latest/download/DevSplit-Linux-x64.AppImage) | Dale permiso de ejecución y abrilo. Puede requerir FUSE. |
+
+Verificá la descarga con [SHA256SUMS](https://github.com/rlapitzondo/devSplit/releases/latest/download/SHA256SUMS). En macOS usá `shasum -a 256 archivo.zip`, en Linux `sha256sum archivo.AppImage` y en PowerShell `Get-FileHash archivo.exe -Algorithm SHA256`. Compará el resultado con el archivo publicado. La suma verifica integridad, no la identidad del autor. Los paquetes aún no están firmados con un certificado de distribución.
+
 ## Funciones
 
 - Pestañas, explorador de carpetas, archivos nuevos y guardado en disco.
@@ -12,12 +24,13 @@ Editor de escritorio multiplataforma para código, Markdown y contratos OpenAPI.
 - Vista dividida ajustable para Markdown, YAML y JSON. Los contratos OpenAPI 3 y Swagger 2 se muestran con Swagger UI.
 - Conversión YAML/JSON a una pestaña nueva.
 - Sesión local recuperable, interfaz en español e inglés y temas claro y oscuro.
-- Ayuda integrada con acceso al registro, exportación y limpieza.
+- Ayuda integrada por temas, con búsqueda y acceso al Log del editor, exportación y limpieza.
+- Panel de IA configurable con propuestas revisables, tokens y costo estimado. Consultá la [guía de IA](docs/IA.md).
 - Visor de logs grandes con indexación por bloques, filtros, colores y seguimiento en vivo. Consulta la [guía del visor](docs/VISOR_LOGS.md).
 
 ## Requisitos
 
-- Node.js 22.12+ o 24 y npm.
+- Node.js 24 o superior y npm.
 - Rust estable y Cargo.
 - Dependencias de Tauri 2 para el sistema operativo. Consultá la guía oficial de Tauri para macOS, Windows o Linux.
 
@@ -47,7 +60,7 @@ Los instaladores se generan en src-tauri/target/release/bundle. Compilá en cada
 
 ## Uso
 
-Abrí una carpeta desde el explorador. Seleccioná un archivo y activá Vista previa. Arrastrá el separador para cambiar el ancho. Guardá con Cmd/Ctrl + S. F1 abre la ayuda y el visor del registro.
+Abrí una carpeta desde el explorador. Seleccioná un archivo y activá Vista previa. Arrastrá el separador para cambiar el ancho. Guardá con Cmd/Ctrl + S. F1 abre la ayuda y el Log del editor. El visor de logs externos se abre desde la barra superior.
 
 | Acción | Atajo |
 | --- | --- |

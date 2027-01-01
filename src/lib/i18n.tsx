@@ -8,7 +8,7 @@ const messages = {
   theme: ['Cambiar tema', 'Change theme'],
   language: ['Idioma', 'Language'],
   help: ['Ayuda', 'Help'],
-  logs: ['Registro', 'Log'],
+  logs: ['Log del editor', 'Editor log'],
   logViewer: ['Visor de logs', 'Log viewer'],
   logOpen: ['Abrir log', 'Open log'],
   logSearch: ['Texto a buscar', 'Search text'],

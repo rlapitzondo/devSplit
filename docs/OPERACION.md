@@ -39,7 +39,9 @@ Los mensajes de pánico de Rust se escriben directamente y pueden contener infor
 
 La edición y el renderizado se realizan localmente. Swagger tiene deshabilitado el validador remoto. Try it out envía datos al servidor configurado en el contrato cuando el usuario ejecuta la solicitud. Las imágenes Markdown con URL remota pueden generar conexiones. Mermaid se ejecuta en modo estricto y el SVG se sanitiza. Markdown no interpreta HTML incrustado.
 
-Los comandos de archivos operan con los permisos del usuario del sistema. Abrí contratos y documentos de fuentes confiables. La aplicación no incluye gestión de secretos ni cifrado del almacenamiento local.
+Los comandos de archivos operan con los permisos del usuario del sistema. Abrí contratos y documentos de fuentes confiables. Las claves de IA se guardan en el almacén de credenciales del sistema. La sesión y las preferencias locales no están cifradas. Consultá [IA](IA.md) para conocer los destinos de red y los límites del presupuesto.
+
+La consulta OSV del lock de Rust encontró avisos informativos de mantenimiento para `zbus_names`, `zvariant` y `zvariant_derive`, usados por la integración de credenciales en Linux. Se actualizaron las versiones que tenían avisos de seguridad corregidos. Seguí la migración de esas bibliotecas en futuras actualizaciones.
 
 ## Diagnóstico
 
@@ -79,7 +81,9 @@ Rust panic messages are written directly and may contain sensitive information.
 
 Editing and rendering are local. The Swagger remote validator is disabled. Try it out sends requests to the configured server when the user executes them. Remote Markdown images may create connections. Mermaid uses strict mode and sanitized SVG. Embedded HTML in Markdown is not rendered.
 
-File commands run with the operating system user's permissions. Open trusted documents and contracts. Local storage does not provide secret management or encryption.
+File commands run with the operating system user's permissions. Open trusted documents and contracts. AI keys use the system credential store. Local sessions and preferences are unencrypted. See [AI](IA.md) for network destinations and budget limitations.
+
+The Rust lockfile OSV scan reported informational maintenance advisories for `zbus_names`, `zvariant` and `zvariant_derive`, used by the Linux credential integration. Versions with fixed security advisories were updated. Track their migration in future updates.
 
 ## Troubleshooting and development
 

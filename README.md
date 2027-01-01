@@ -16,6 +16,54 @@ Elegí tu sistema en la [última versión publicada](https://github.com/rlapitzo
 
 Verificá la descarga con [SHA256SUMS](https://github.com/rlapitzondo/devSplit/releases/latest/download/SHA256SUMS). En macOS usá `shasum -a 256 archivo.zip`, en Linux `sha256sum archivo.AppImage` y en PowerShell `Get-FileHash archivo.exe -Algorithm SHA256`. Compará el resultado con el archivo publicado. La suma verifica integridad, no la identidad del autor. Los paquetes aún no están firmados con un certificado de distribución.
 
+### Instalación por sistema
+
+No necesitás instalar Node.js ni Rust. Descargá el archivo de tu sistema y `SHA256SUMS` desde la misma versión de GitHub. Los comandos siguientes suponen que están en Descargas.
+
+#### macOS · Intel y Apple Silicon
+
+1. Descargá `DevSplit-macOS-universal.zip` y verificá su suma en Terminal.
+
+   ```sh
+   cd ~/Downloads
+   shasum -a 256 DevSplit-macOS-universal.zip
+   ```
+
+2. Descomprimí el ZIP con doble clic. Mové `DevSplit.app` a Aplicaciones si querés conservarlo allí y abrilo.
+3. Si macOS bloquea la apertura por falta de verificación del desarrollador, comprobá el origen y la suma. Si confiás en la descarga, revisá la opción **Abrir igualmente** en Configuración del Sistema → Privacidad y seguridad. Si macOS indica que contiene software malicioso, no lo abras.
+
+#### Windows · x64
+
+1. Descargá `DevSplit-Windows-x64.exe` y verificá su suma en PowerShell.
+
+   ```powershell
+   cd $HOME\Downloads
+   Get-FileHash .\DevSplit-Windows-x64.exe -Algorithm SHA256
+   ```
+
+2. Ejecutá el `.exe`. Es una versión portable y podés moverla a una carpeta de tu elección.
+3. Si falta WebView2, instalá el [Runtime oficial de Microsoft](https://developer.microsoft.com/microsoft-edge/webview2/). Si Windows advierte sobre el editor, verificá el origen y la suma antes de decidir si ejecutarlo.
+
+#### Linux · x64
+
+1. Descargá `DevSplit-Linux-x64.AppImage` y verificá su suma en una terminal.
+
+   ```sh
+   cd ~/Downloads
+   sha256sum DevSplit-Linux-x64.AppImage
+   ```
+
+2. Dale permiso de ejecución y abrilo.
+
+   ```sh
+   chmod +x DevSplit-Linux-x64.AppImage
+   ./DevSplit-Linux-x64.AppImage
+   ```
+
+3. Si el sistema informa que falta FUSE, instalá el paquete de compatibilidad FUSE 2 indicado por tu distribución y volvé a abrirlo.
+
+En cada caso, compará el valor obtenido con la línea del mismo archivo en `SHA256SUMS` antes de ejecutarlo.
+
 ## Funciones
 
 - Pestañas, explorador de carpetas, archivos nuevos y guardado en disco.

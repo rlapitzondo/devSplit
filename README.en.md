@@ -16,6 +16,54 @@ Choose your system from the [latest release](https://github.com/rlapitzondo/devS
 
 Verify the download against [SHA256SUMS](https://github.com/rlapitzondo/devSplit/releases/latest/download/SHA256SUMS). Use `shasum -a 256 file.zip` on macOS, `sha256sum file.AppImage` on Linux or `Get-FileHash file.exe -Algorithm SHA256` in PowerShell. Checksums verify integrity and do not establish publisher identity. Packages do not yet have a distribution certificate signature.
 
+### Installation by system
+
+Node.js and Rust are not needed. Download the file for your system and `SHA256SUMS` from the same GitHub release. The commands below assume the files are in Downloads.
+
+#### macOS · Intel and Apple Silicon
+
+1. Download `DevSplit-macOS-universal.zip` and verify its checksum in Terminal.
+
+   ```sh
+   cd ~/Downloads
+   shasum -a 256 DevSplit-macOS-universal.zip
+   ```
+
+2. Double-click the ZIP to extract it. Move `DevSplit.app` to Applications if desired, then open it.
+3. If macOS blocks the app because the developer cannot be verified, check the source and checksum. If you trust the download, look for **Open Anyway** under System Settings → Privacy & Security. Do not open it if macOS reports malware.
+
+#### Windows · x64
+
+1. Download `DevSplit-Windows-x64.exe` and verify its checksum in PowerShell.
+
+   ```powershell
+   cd $HOME\Downloads
+   Get-FileHash .\DevSplit-Windows-x64.exe -Algorithm SHA256
+   ```
+
+2. Run the `.exe`. It is portable and can be moved to a folder of your choice.
+3. If WebView2 is missing, install the [official Microsoft Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). If Windows warns about the publisher, check the source and checksum before deciding whether to run it.
+
+#### Linux · x64
+
+1. Download `DevSplit-Linux-x64.AppImage` and verify its checksum in a terminal.
+
+   ```sh
+   cd ~/Downloads
+   sha256sum DevSplit-Linux-x64.AppImage
+   ```
+
+2. Make it executable and run it.
+
+   ```sh
+   chmod +x DevSplit-Linux-x64.AppImage
+   ./DevSplit-Linux-x64.AppImage
+   ```
+
+3. If the system reports missing FUSE, install the FUSE 2 compatibility package provided by your distribution and try again.
+
+For each system, compare the resulting hash with the matching filename in `SHA256SUMS` before running the application.
+
 ## Features
 
 - Tabs, folder explorer, new files and local saving.

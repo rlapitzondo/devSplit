@@ -87,6 +87,7 @@ For each system, compare the resulting hash with the matching filename in `SHA25
 ## Features
 
 - Tabs, folder explorer, new files and local saving.
+- Drag the left panel edge to resize Explorer or Git. The width is remembered between sessions.
 - The top bar aligns Menu with the central panel. File actions and Git / GitHub are in the menu. Click DevSplit to see the version, repository and license.
 - Save As, close all tabs, selectable text encoding and hidden file browsing.
 - PDF export through printing, adjustable editor text size and approximate RAM in the status bar.

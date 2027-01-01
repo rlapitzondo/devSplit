@@ -87,6 +87,7 @@ En cada caso, compará el valor obtenido con la línea del mismo archivo en `SHA
 ## Funciones
 
 - Pestañas, explorador de carpetas, archivos nuevos y guardado en disco.
+- El ancho del panel izquierdo de Explorador y Git se ajusta arrastrando su borde y se recuerda entre sesiones.
 - La barra superior alinea Menú con el panel central. Archivo y Git / GitHub están en el menú. Hacé clic en DevSplit para ver la versión, el repositorio y la licencia.
 - Guardar como, cierre de todas las pestañas, codificación seleccionable y apertura de archivos ocultos.
 - Exportación a PDF mediante impresión, tamaño de texto ajustable y RAM aproximada en la barra de estado.

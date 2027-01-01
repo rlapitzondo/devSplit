@@ -32,6 +32,11 @@ import * as native from './lib/native';
 type Session = { docs: Document[]; active: string; root: string | null };
 type Palette = 'files' | 'commands' | null;
 const storageKey = 'devsplit.session.v1';
+const sidebarWidthKey = 'devsplit.sidebarWidth';
+const minSidebarWidth = 175;
+const defaultSidebarWidth = () => window.innerWidth <= 850 ? 175 : 225;
+const maxSidebarWidth = (viewport: number, aiOpen: boolean) =>
+  Math.min(600, Math.max(minSidebarWidth, viewport - (aiOpen && viewport > 850 ? 330 : 0) - 360));
 function loadSession(): Session {
   try {
     const raw = localStorage.getItem(storageKey);
@@ -109,6 +114,23 @@ export default function App() {
   const [paletteIndex, setPaletteIndex] = useState(0);
   const [preview, setPreview] = useState(true);
   const [sidebar, setSidebar] = useState(true);
+  const [viewportWidth, setViewportWidth] = useState(() => window.innerWidth);
+  const [sidebarWidth, setSidebarWidth] = useState(() => {
+    try {
+      const saved = Number(localStorage.getItem(sidebarWidthKey));
+      return saved >= minSidebarWidth && saved <= 600 ? saved : defaultSidebarWidth();
+    } catch { return defaultSidebarWidth(); }
+  });
+  useEffect(() => {
+    const resizeWindow = () => setViewportWidth(window.innerWidth);
+    window.addEventListener('resize', resizeWindow);
+    return () => window.removeEventListener('resize', resizeWindow);
+  }, []);
+  useEffect(() => {
+    try { localStorage.setItem(sidebarWidthKey, String(sidebarWidth)); } catch { /* Storage unavailable. */ }
+  }, [sidebarWidth]);
+  const sidebarMax = maxSidebarWidth(viewportWidth, aiOpen);
+  const visibleSidebarWidth = Math.min(sidebarWidth, sidebarMax);
   const [light, setLight] = useState(() => {
     try { return localStorage.getItem('devsplit.theme') === 'light'; } catch { return false; }
   });
@@ -540,8 +562,13 @@ export default function App() {
     const rect = panes.current.getBoundingClientRect();
     setSplit(Math.max(30, Math.min(75, (e.clientX - rect.left) / rect.width * 100)));
   }
+  function resizeSidebar(e: React.PointerEvent<HTMLDivElement>) {
+    if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
+    const rect = e.currentTarget.parentElement?.getBoundingClientRect();
+    if (rect) setSidebarWidth(Math.round(Math.max(minSidebarWidth, Math.min(sidebarMax, e.clientX - rect.left))));
+  }
 
-  return <div className="app">
+  return <div className="app" style={{ '--sidebar-width': visibleSidebarWidth + 'px' } as React.CSSProperties}>
     <header className="topbar" ref={headerRef}>
       <button className="brand brand-button" title={locale === 'es' ? 'Acerca de DevSplit' : 'About DevSplit'}
         aria-label={locale === 'es' ? 'Acerca de DevSplit' : 'About DevSplit'} onClick={() => setAbout(true)}>
@@ -600,7 +627,20 @@ export default function App() {
           <button onClick={openFolder}><Icon name="folder" size={16}/> {t('openFolder')}</button>
           <button onClick={openFile}><Icon name="file" size={16}/> {t('openFile')}</button>
         </div>
-        </>}</aside>}
+        </>}
+        <div className="sidebar-resizer" role="separator" tabIndex={0} aria-orientation="vertical"
+          aria-label={locale === 'es' ? 'Ajustar ancho del panel izquierdo' : 'Resize left panel'}
+          aria-valuemin={minSidebarWidth} aria-valuemax={sidebarMax} aria-valuenow={visibleSidebarWidth}
+          title={locale === 'es' ? 'Arrastrá para ajustar el ancho' : 'Drag to resize'}
+          onPointerDown={startResize} onPointerMove={resizeSidebar}
+          onDoubleClick={() => setSidebarWidth(defaultSidebarWidth())}
+          onKeyDown={e => {
+            if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+            e.preventDefault();
+            setSidebarWidth(e.key === 'Home' ? minSidebarWidth : e.key === 'End' ? sidebarMax
+              : Math.max(minSidebarWidth, Math.min(sidebarMax, visibleSidebarWidth + (e.key === 'ArrowLeft' ? -16 : 16))));
+          }}/>
+      </aside>}
       <main className="main">
         <div className="tabs">
           {session.docs.map(d => <div key={d.id} className={`tab ${active?.id === d.id ? 'active' : ''}`}>

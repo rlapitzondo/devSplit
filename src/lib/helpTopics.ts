@@ -7,6 +7,7 @@ export const helpTopics: Topic[] = [
   ] },
   { title: ['Editor y pestañas', 'Editor and tabs'], steps: [
     ['Usá el primer ícono junto a Menú para ocultar o mostrar el explorador lateral.', 'Use the first icon next to Menu to hide or show the side explorer.'],
+    ['Arrastrá el borde derecho del panel izquierdo para cambiar su ancho. Un doble clic restablece el ancho inicial. También podés usar las flechas del teclado sobre el borde.', 'Drag the right edge of the left panel to resize it. Double-click to reset its width. You can also focus the edge and use the arrow keys.'],
     ['Usá A− y A+ en el encabezado del editor para ajustar el texto. El tamaño central restablece 14 px. También podés usar Cmd/Ctrl + +, − o 0.', 'Use A− and A+ in the editor header to adjust text. The middle size resets to 14 px. You can also use Cmd/Ctrl + +, − or 0.'],
     ['El editor muestra números de línea y colorea la sintaxis según la extensión. Podés seleccionar texto, buscar dentro del archivo y usar Deshacer o Rehacer.', 'The editor shows line numbers and highlights syntax by file extension. Select text, find within the file, and use Undo or Redo.'],
     ['Cambiá de archivo desde las pestañas. Cerrá una pestaña con su botón de cierre y revisá los cambios pendientes antes de descartarlos.', 'Switch files using tabs. Close a tab with its close button and review unsaved changes before discarding them.'],

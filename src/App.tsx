@@ -1,0 +1,363 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Editor, { type Monaco } from '@monaco-editor/react';
+import type { editor } from 'monaco-editor';
+import { stringify } from 'yaml';
+import './monaco';
+import { Icon } from './components/Icon';
+import { Preview } from './components/Preview';
+import { HelpDialog } from './components/HelpDialog';
+import { useI18n, type Locale } from './lib/i18n';
+import { log, reportError } from './lib/log';
+import { languageFor, makeDocument, parseStructured, samples, yamlDiagnostics, type Document, type Entry } from './lib/documents';
+import * as native from './lib/native';
+
+type Session = { docs: Document[]; active: string; root: string | null };
+type Palette = 'files' | 'commands' | null;
+const storageKey = 'devsplit.session.v1';
+function loadSession(): Session {
+  try {
+    const raw = localStorage.getItem(storageKey);
+    if (raw) {
+      const value = JSON.parse(raw) as Session;
+      if (Array.isArray(value.docs) && value.docs.every(d => typeof d.id === 'string' && typeof d.name === 'string' && typeof d.text === 'string' && typeof d.savedText === 'string')) return value;
+    }
+  } catch { /* Storage may be unavailable. */ }
+  return { docs: samples, active: samples[0].id, root: null };
+}
+
+function FileIcon({ name }: { name: string }) {
+  const ext = name.split('.').pop()?.toLowerCase() ?? '';
+  const label = ({ md: 'M↓', markdown: 'M↓', yaml: 'Y', yml: 'Y', json: '{}', ts: 'TS', tsx: 'TS', js: 'JS', jsx: 'JS', py: 'Py', java: 'J', rs: 'R', sql: 'SQL' } as Record<string, string>)[ext];
+  return <span className={`file-icon file-${ext}`}>{label ?? <Icon name="file" size={15}/>}</span>;
+}
+
+function TreeItem({ entry, depth, activePath, onOpen }: {
+  entry: Entry; depth: number; activePath?: string; onOpen: (path: string) => void;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const [children, setChildren] = useState<Entry[] | null>(null);
+  const [error, setError] = useState('');
+  async function toggle() {
+    if (!entry.directory) { onOpen(entry.path); return; }
+    if (!expanded && children === null) {
+      try { setChildren(await native.listDirectory(entry.path)); setError(''); }
+      catch (e) { setError(reportError(e, 'explorer').message); }
+    }
+    setExpanded(!expanded);
+  }
+  return <div>
+    <button className={`tree-row ${activePath === entry.path ? 'selected' : ''}`} style={{ paddingLeft: 12 + depth * 15 }} onClick={toggle} aria-expanded={entry.directory ? expanded : undefined}>
+      {entry.directory && <Icon name="chevron" size={13} style={{ transform: expanded ? 'rotate(90deg)' : undefined }}/>}
+      {entry.directory ? <Icon name="folder" size={16}/> : <FileIcon name={entry.name}/>}
+      <span>{entry.name}</span>
+    </button>
+    {expanded && error && <div className="tree-error">{error}</div>}
+    {expanded && children?.map(child => <TreeItem key={child.path} entry={child} depth={depth + 1} activePath={activePath} onOpen={onOpen}/>)}
+  </div>;
+}
+
+export default function App() {
+  const { locale, setLocale, t } = useI18n();
+  const [help, setHelp] = useState(false);
+  const [session, setSession] = useState<Session>(loadSession);
+  const [entries, setEntries] = useState<Entry[]>([]);
+  const [fileIndex, setFileIndex] = useState<Entry[]>([]);
+  const [palette, setPalette] = useState<Palette>(null);
+  const [query, setQuery] = useState('');
+  const [preview, setPreview] = useState(true);
+  const [sidebar, setSidebar] = useState(true);
+  const [light, setLight] = useState(() => {
+    try { return localStorage.getItem('devsplit.theme') === 'light'; } catch { return false; }
+  });
+  const [split, setSplit] = useState(53);
+  const [notice, setNotice] = useState('');
+  const [previewText, setPreviewText] = useState('');
+  const editorRef = useRef<editor.IStandaloneCodeEditor | null>(null);
+  const monacoRef = useRef<Monaco | null>(null);
+  const [editorReady, setEditorReady] = useState(false);
+  const previewScroll = useRef<HTMLDivElement>(null);
+  const syncing = useRef(false);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const panes = useRef<HTMLDivElement>(null);
+  const active = session.docs.find(d => d.id === session.active);
+  const language = active ? languageFor(active.name) : 'plaintext';
+  const languageRef = useRef(language);
+  languageRef.current = language;
+  const canPreview = ['markdown', 'yaml', 'json'].includes(language);
+
+  useEffect(() => {
+    const monaco = monacoRef.current;
+    const model = editorRef.current?.getModel();
+    if (!editorReady || !monaco || !model || language !== 'yaml') return;
+    const timer = setTimeout(() => {
+      if (!model.isDisposed()) monaco.editor.setModelMarkers(model, 'devsplit-yaml',
+        yamlDiagnostics(active?.text ?? '').map(d => ({ ...d, severity: monaco.MarkerSeverity.Error })));
+    }, 350);
+    return () => {
+      clearTimeout(timer);
+      if (!model.isDisposed()) monaco.editor.setModelMarkers(model, 'devsplit-yaml', []);
+    };
+  }, [active?.id, active?.text, language, editorReady]);
+
+  function syncEditorScroll() {
+    const ed = editorRef.current, pane = previewScroll.current;
+    if (!ed || !pane || syncing.current || languageRef.current !== 'markdown') return;
+    const range = ed.getScrollHeight() - ed.getLayoutInfo().height;
+    syncing.current = true;
+    pane.scrollTop = range > 0 ? ed.getScrollTop() / range * (pane.scrollHeight - pane.clientHeight) : 0;
+    requestAnimationFrame(() => { syncing.current = false; });
+  }
+  function syncPreviewScroll() {
+    const ed = editorRef.current, pane = previewScroll.current;
+    if (!ed || !pane || syncing.current || languageRef.current !== 'markdown') return;
+    const range = pane.scrollHeight - pane.clientHeight;
+    syncing.current = true;
+    ed.setScrollTop(range > 0 ? pane.scrollTop / range * (ed.getScrollHeight() - ed.getLayoutInfo().height) : 0);
+    requestAnimationFrame(() => { syncing.current = false; });
+  }
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      try { localStorage.setItem(storageKey, JSON.stringify(session)); }
+      catch (e) { reportError(e, 'session'); setNotice(t('storageError')); }
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [session, t]);
+  useEffect(() => {
+    const timer = setTimeout(() => setPreviewText(active?.text ?? ''), 450);
+    return () => clearTimeout(timer);
+  }, [active?.text, active?.id]);
+  useEffect(() => {
+    document.documentElement.dataset.theme = light ? 'light' : 'dark';
+    try { localStorage.setItem('devsplit.theme', light ? 'light' : 'dark'); }
+    catch (e) { reportError(e, 'theme'); }
+  }, [light]);
+  useEffect(() => {
+    let cancelled = false;
+    setEntries([]); setFileIndex([]);
+    if (!session.root || !native.desktop) return;
+    const root = session.root;
+    async function index() {
+      const found: Entry[] = [];
+      const queue = [root];
+      while (queue.length && found.length < 3000 && !cancelled) {
+        const path = queue.shift()!;
+        let list: Entry[];
+        try { list = await native.listDirectory(path); }
+        catch (e) { if (path === root && !cancelled) setNotice(reportError(e, 'explorer').message); continue; }
+        if (path === root && !cancelled) setEntries(list);
+        for (const item of list) {
+          if (item.directory) { if (!item.name.startsWith('.')) queue.push(item.path); }
+          else found.push(item);
+        }
+      }
+      if (!cancelled) setFileIndex(found);
+    }
+    void index();
+    return () => { cancelled = true; };
+  }, [session.root]);
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(''), 6000);
+    return () => clearTimeout(timer);
+  }, [notice]);
+
+  const updateText = (text: string) => setSession(s => ({
+    ...s, docs: s.docs.map(d => d.id === s.active ? { ...d, text } : d),
+  }));
+  function addDocument(doc: Document) {
+    setSession(s => ({ ...s, docs: [...s.docs, doc], active: doc.id }));
+  }
+  const openPath = useCallback(async (path: string) => {
+    const existing = session.docs.find(d => d.path === path);
+    if (existing) { setSession(s => ({ ...s, active: existing.id })); return; }
+    try {
+      const text = await native.readFile(path);
+      addDocument(makeDocument(native.basename(path), text, path));
+    } catch (e) { setNotice(reportError(e, 'open').message); }
+  }, [session.docs]);
+  async function openFile() {
+    if (!native.desktop) { fileInput.current?.click(); return; }
+    try { const path = await native.chooseFile(); if (path) await openPath(path); }
+    catch (e) { setNotice(reportError(e, 'open').message); }
+  }
+  async function openFolder() {
+    if (!native.desktop) { setNotice(t('openDesktop')); return; }
+    try {
+      const root = await native.chooseFolder();
+      if (root) { setSession(s => ({ ...s, root })); setSidebar(true); }
+    } catch (e) { setNotice(reportError(e, 'folder').message); }
+  }
+  function newFile() {
+    let n = 1;
+    while (session.docs.some(d => d.name === `${t('untitled')} ${n}.txt`)) n++;
+    addDocument(makeDocument(`${t('untitled')} ${n}.txt`));
+  }
+  async function saveFile(saveAs = false) {
+    if (!active) return;
+    try {
+      let path = active.path;
+      if (native.desktop) {
+        if (!path || saveAs) path = (await native.chooseSave(active.name)) ?? undefined;
+        if (!path) return;
+        const duplicate = session.docs.find(d => d.path === path && d.id !== active.id);
+        if (duplicate) { setNotice(t('duplicate')); return; }
+        await native.writeFile(path, active.text);
+      } else {
+        const url = URL.createObjectURL(new Blob([active.text], { type: 'text/plain;charset=utf-8' }));
+        const a = document.createElement('a'); a.href = url; a.download = active.name; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+      setSession(s => ({ ...s, docs: s.docs.map(d => d.id === active.id ? {
+        ...d, path, name: path ? native.basename(path) : d.name, savedText: active.text,
+      } : d) }));
+      log('info', 'file', native.desktop ? 'File saved' : 'Download started');
+      setNotice(t(native.desktop ? 'saved' : 'downloaded'));
+    } catch (e) { setNotice(reportError(e, 'save').message); }
+  }
+  function closeFile(id: string) {
+    const doc = session.docs.find(d => d.id === id);
+    if (doc && doc.text !== doc.savedText && !window.confirm(`${doc.name}\n${t('confirmClose')}`)) return;
+    setSession(s => {
+      const index = s.docs.findIndex(d => d.id === id);
+      const docs = s.docs.filter(d => d.id !== id);
+      return { ...s, docs, active: s.active === id ? (docs[Math.min(index, docs.length - 1)]?.id ?? '') : s.active };
+    });
+  }
+  function showPalette(mode: Exclude<Palette, null>) { setQuery(''); setPalette(mode); }
+  function convert() {
+    if (!active || !['yaml', 'json'].includes(language)) return;
+    const parsed = parseStructured(active.text, language);
+    if (parsed.error) { setNotice(reportError(parsed.error, 'convert').message); return; }
+    const target = language === 'yaml' ? 'json' : 'yaml';
+    const text = target === 'json' ? JSON.stringify(parsed.value, null, 2) + '\n' : stringify(parsed.value);
+    const doc = makeDocument(active.name.replace(/\.[^.]+$/, '') + '.' + target, text);
+    doc.savedText = '';
+    addDocument(doc);
+  }
+  const commands = [
+    { name: t('newFile'), action: newFile, key: '⌘ N' },
+    { name: t('openFile'), action: openFile, key: '⌘ O' },
+    { name: t('openFolder'), action: openFolder, key: '⌘ ⇧ O' },
+    { name: t('saveFile'), action: () => saveFile(), key: '⌘ S' },
+    { name: t('saveAs'), action: () => saveFile(true), key: '⌘ ⇧ S' },
+    { name: t('togglePreview'), action: () => setPreview(v => !v), key: '' },
+    { name: t('toggleExplorer'), action: () => setSidebar(v => !v), key: '' },
+    { name: t('theme'), action: () => setLight(v => !v), key: '' },
+    { name: t('help'), action: () => setHelp(true), key: 'F1' },
+    { name: t('replace'), action: () => editorRef.current?.getAction('editor.action.startFindReplaceAction')?.run(), key: '' },
+    { name: t('format'), action: () => editorRef.current?.getAction('editor.action.formatDocument')?.run(), key: '' },
+    ...(active && ['yaml', 'json'].includes(language) ? [{ name: t('convert'), action: convert, key: '' }] : []),
+  ];
+  useEffect(() => {
+    function keydown(e: KeyboardEvent) {
+      if (e.key === 'F1') { e.preventDefault(); setHelp(true); return; }
+      if (e.key === 'Escape' && help) { e.preventDefault(); setHelp(false); return; }
+      if (e.key === 'Escape' && palette) { e.preventDefault(); setPalette(null); return; }
+      if (!(e.metaKey || e.ctrlKey) || e.altKey) return;
+      const key = e.key.toLowerCase();
+      const action = key === 'p' ? () => showPalette(e.shiftKey ? 'commands' : 'files')
+        : key === 's' ? () => saveFile(e.shiftKey)
+        : key === 'n' && !e.shiftKey ? newFile
+        : key === 'o' ? (e.shiftKey ? openFolder : openFile) : null;
+      if (action) { e.preventDefault(); e.stopImmediatePropagation(); void action(); }
+    }
+    window.addEventListener('keydown', keydown, true);
+    return () => window.removeEventListener('keydown', keydown, true);
+  });
+  const fileChoices = useMemo(() => {
+    const disk = fileIndex.map(e => ({ name: e.name, detail: e.path, action: () => openPath(e.path) }));
+    const open = session.docs.filter(d => !d.path || !fileIndex.some(f => f.path === d.path))
+      .map(d => ({ name: d.name, detail: d.path ?? t('openTab'), action: () => setSession(s => ({ ...s, active: d.id })) }));
+    return [...open, ...disk];
+  }, [fileIndex, session.docs, openPath, t]);
+  const choices = (palette === 'commands' ? commands.map(c => ({ name: c.name, detail: c.key, action: c.action })) : fileChoices)
+    .filter(c => `${c.name} ${c.detail}`.toLowerCase().includes(query.toLowerCase())).slice(0, 60);
+  function startResize(e: React.PointerEvent<HTMLDivElement>) {
+    e.currentTarget.setPointerCapture(e.pointerId);
+  }
+  function resize(e: React.PointerEvent<HTMLDivElement>) {
+    if (!e.currentTarget.hasPointerCapture(e.pointerId) || !panes.current) return;
+    const rect = panes.current.getBoundingClientRect();
+    setSplit(Math.max(30, Math.min(75, (e.clientX - rect.left) / rect.width * 100)));
+  }
+
+  return <div className="app">
+    <header className="topbar">
+      <div className="brand"><span className="brand-mark"><Icon name="split" size={22}/></span><strong>DevSplit</strong><span className="version">0.1</span></div>
+      <div className="top-actions">
+        <button className="quick" onClick={() => showPalette('files')}><Icon name="search" size={16}/><span>{t('searchFile')}</span><kbd>⌘ P</kbd></button>
+        <button className="icon-button" title={t('commands')} onClick={() => showPalette('commands')}><Icon name="code"/></button>
+        <select className="language-select" aria-label={t('language')} value={locale} onChange={e => setLocale(e.target.value as Locale)}><option value="es">ES</option><option value="en">EN</option></select>
+        <button className="icon-button" title={t(light ? 'dark' : 'light')} onClick={() => setLight(v => !v)}><Icon name={light ? 'moon' : 'sun'}/></button>
+        <button className="icon-button" title={t('help')} onClick={() => setHelp(true)}><Icon name="help"/></button>
+      </div>
+    </header>
+    <div className="workspace">
+      {sidebar && <aside className="sidebar">
+        <div className="side-title"><span>{t('explorer').toUpperCase()}</span><button className="icon-button" title={t('newFile')} onClick={newFile}><Icon name="plus" size={16}/></button></div>
+        <div className="project-title"><Icon name="folder" size={17}/><span>{session.root ? native.basename(session.root) : t('examples')}</span></div>
+        <div className="tree">
+          {session.root && native.desktop ? entries.map(entry => <TreeItem key={entry.path} entry={entry} depth={0} activePath={active?.path} onOpen={openPath}/>)
+            : session.docs.map(d => <button key={d.id} className={`tree-row ${active?.id === d.id ? 'selected' : ''}`} onClick={() => setSession(s => ({ ...s, active: d.id }))}><FileIcon name={d.name}/><span>{d.name}</span></button>)}
+        </div>
+        <div className="side-bottom">
+          <button onClick={openFolder}><Icon name="folder" size={16}/> {t('openFolder')}</button>
+          <button onClick={openFile}><Icon name="file" size={16}/> {t('openFile')}</button>
+        </div>
+      </aside>}
+      <main className="main">
+        <div className="tabs">
+          <button className="icon-button panel-toggle" title={t('toggleExplorer')} onClick={() => setSidebar(v => !v)}><Icon name="panel" size={17}/></button>
+          {session.docs.map(d => <div key={d.id} className={`tab ${active?.id === d.id ? 'active' : ''}`}>
+            <button className="tab-select" onClick={() => setSession(s => ({ ...s, active: d.id }))}><FileIcon name={d.name}/>{d.name}</button>
+            <button className="tab-close" title={t(d.text !== d.savedText ? 'dirty' : 'close')} onClick={() => closeFile(d.id)}>
+              {d.text !== d.savedText ? <span className="dirty"/> : <Icon name="close" size={13}/>}
+            </button>
+          </div>)}
+          <button className="icon-button add-tab" title={t('newFile')} onClick={newFile}><Icon name="plus" size={17}/></button>
+        </div>
+        {active ? <>
+          <div className="editor-toolbar">
+            <div className="breadcrumb"><FileIcon name={active.name}/><span>{active.name}</span></div>
+            <div className="toolbar-actions">
+              <button className="tool-button" title={t('saveFile')} onClick={() => saveFile()}><Icon name="save" size={16}/><span>{t('save')}</span></button>
+              {canPreview && <button className={`tool-button ${preview ? 'enabled' : ''}`} onClick={() => setPreview(v => !v)}><Icon name="split" size={16}/><span>{t('preview')}</span></button>}
+            </div>
+          </div>
+          <div className="panes" ref={panes}>
+            <section className="editor-pane" style={{ width: preview && canPreview ? `${split}%` : '100%' }}>
+              <div className="pane-label"><span>{t('editor').toUpperCase()}</span><span>{language}</span></div>
+              <div className="monaco-wrap"><Editor height="100%" language={language} path={active.id} value={active.text} theme={light ? 'vs' : 'vs-dark'} onChange={v => updateText(v ?? '')} onMount={(e, monaco) => {
+                editorRef.current = e; monacoRef.current = monaco; setEditorReady(true);
+                e.onDidScrollChange(syncEditorScroll);
+              }} options={{ automaticLayout: true, minimap: { enabled: false }, fontSize: 14, lineHeight: 23, padding: { top: 15 }, scrollBeyondLastLine: false, wordWrap: 'on', fontFamily: 'Menlo, Consolas, monospace', renderWhitespace: 'selection' }}/></div>
+            </section>
+            {preview && canPreview && <>
+              <div className="divider" onPointerDown={startResize} onPointerMove={resize} role="separator" aria-label={t('resize')} aria-orientation="vertical"/>
+              <section className="preview-pane">
+                <div className="pane-label"><span>{t('preview').toUpperCase()}</span><span>{t('live')}</span></div>
+                <div className="preview-scroll" ref={previewScroll} onScroll={syncPreviewScroll}><Preview text={previewText} language={language}/></div>
+              </section>
+            </>}
+          </div>
+        </> : <div className="empty"><Icon name="split" size={36}/><h2>{t('workspace')}</h2><p>{t('empty')}</p><button onClick={newFile}>{t('newFile')}</button><button onClick={openFile}>{t('openFile')}</button></div>}
+      </main>
+    </div>
+    <footer className="status"><span><i/> DevSplit local</span><span>{active ? language : 'Sin archivo'} <b>·</b> UTF-8</span></footer>
+    <input ref={fileInput} type="file" hidden onChange={async e => {
+      const file = e.target.files?.[0]; if (!file) return;
+      if (file.size > 10 * 1024 * 1024) { setNotice(t('tooLarge')); return; }
+      addDocument(makeDocument(file.name, await file.text())); e.target.value = '';
+    }}/>
+    {notice && <div className="notice" role="status">{notice}<button onClick={() => setNotice('')}><Icon name="close" size={14}/></button></div>}
+    {palette && <div className="overlay" onMouseDown={() => setPalette(null)}>
+      <div className="palette" onMouseDown={e => e.stopPropagation()}>
+        <input autoFocus placeholder={t(palette === 'files' ? 'searchFile' : 'searchCommand') + '…'} value={query} onChange={e => setQuery(e.target.value)} onKeyDown={e => {
+          if (e.key === 'Enter' && choices[0]) { setPalette(null); void choices[0].action(); }
+        }}/>
+        <div className="palette-list">{choices.length ? choices.map((c, i) => <button key={i} onClick={() => { setPalette(null); void c.action(); }}><span>{c.name}</span><small>{c.detail}</small></button>) : <p>{t('noResults')}</p>}</div>
+      </div>
+    </div>}
+    {help && <HelpDialog onClose={() => setHelp(false)}/>}
+  </div>;
+}

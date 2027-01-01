@@ -8,6 +8,8 @@ import { Icon } from './components/Icon';
 import { Preview } from './components/Preview';
 import { CsvPreview } from './components/CsvPreview';
 import { ToolbarMenu } from './components/ToolbarMenu';
+import { MarkdownToolbar } from './components/MarkdownToolbar';
+import { markdownEdit, type MarkdownAction } from './lib/markdownEditing';
 import { AboutDialog } from './components/AboutDialog';
 import { ProjectLink } from './components/ProjectLink';
 import { HelpDialog } from './components/HelpDialog';
@@ -119,6 +121,24 @@ export default function App() {
   languageRef.current = language;
   const isCsv = !!active && /\.csv$/i.test(active.name);
   const canPreview = isCsv || ['markdown', 'yaml', 'json'].includes(language);
+
+  function formatMarkdown(action: MarkdownAction) {
+    const ed = editorRef.current, model = ed?.getModel(), selection = ed?.getSelection();
+    if (language !== 'markdown' || !ed || !model || !selection) return;
+    const edit = markdownEdit(model.getValue(), model.getOffsetAt(selection.getStartPosition()),
+      model.getOffsetAt(selection.getEndPosition()), action, locale === 'es' ? 'texto' : 'text');
+    const start = model.getPositionAt(edit.start), end = model.getPositionAt(edit.end);
+    ed.pushUndoStop();
+    const applied = ed.executeEdits('devsplit-markdown', [{ range: {
+      startLineNumber: start.lineNumber, startColumn: start.column, endLineNumber: end.lineNumber, endColumn: end.column,
+    }, text: edit.text }]);
+    if (applied) {
+      const a = model.getPositionAt(edit.selectionStart), b = model.getPositionAt(edit.selectionEnd);
+      ed.setSelection({ startLineNumber: a.lineNumber, startColumn: a.column, endLineNumber: b.lineNumber, endColumn: b.column });
+    }
+    ed.pushUndoStop();
+    ed.focus();
+  }
 
   function captureAi(scope: 'selection' | 'file'): Snapshot | null {
     const model = editorRef.current?.getModel();
@@ -385,6 +405,10 @@ export default function App() {
       if (e.key === 'Escape' && palette) { e.preventDefault(); setPalette(null); return; }
       if (!(e.metaKey || e.ctrlKey) || e.altKey) return;
       const key = e.key.toLowerCase();
+      if (language === 'markdown' && editorRef.current?.hasTextFocus() && !e.shiftKey && (key === 'b' || key === 'i')) {
+        e.preventDefault(); e.stopImmediatePropagation();
+        formatMarkdown(key === 'b' ? 'bold' : 'italic'); return;
+      }
       if (['+', '=', '-', '0'].includes(key)) {
         e.preventDefault(); e.stopImmediatePropagation();
         setFontSize(size => key === '0' ? 14 : Math.max(10, Math.min(32, size + (key === '-' ? -1 : 1))));
@@ -482,6 +506,7 @@ export default function App() {
             <section className="editor-pane" style={{ width: preview && canPreview ? `${split}%` : '100%' }}>
               <div className="pane-label"><span>{t('editor').toUpperCase()}</span>
                 <div className="editor-label-tools">
+                  {language === 'markdown' && <MarkdownToolbar es={locale === 'es'} onAction={formatMarkdown}/>}
                   <div className="font-controls" aria-label={locale === 'es' ? 'Tamaño del texto' : 'Text size'}>
                     <button title={locale === 'es' ? 'Reducir texto' : 'Decrease text size'} disabled={fontSize <= 10} onClick={() => setFontSize(s => Math.max(10, s - 1))}>A−</button>
                     <button title={locale === 'es' ? 'Restablecer tamaño' : 'Reset text size'} onClick={() => setFontSize(14)}>{fontSize}px</button>

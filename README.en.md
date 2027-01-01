@@ -25,6 +25,7 @@ Verify the download against [SHA256SUMS](https://github.com/rlapitzondo/devSplit
 - Git panel with branch, changes, staging, commit, push and GitHub remote access.
 - Syntax highlighting, find and replace, command palette and formatting where supported.
 - Markdown tables, lists, links and Mermaid diagrams.
+- Contextual Markdown formatting toolbar for bold, italic, headings, code, links, lists, quotes and horizontal rules.
 - CSV table preview with configurable delimiter and Excel (.xlsx) export. Preview shows up to 200 rows and 100 columns. Export preserves values as text and supports up to 100,000 rows, 250,000 cells and 32 MB.
 - Resizable split preview for Markdown, YAML and JSON. OpenAPI 3 and Swagger 2 contracts use Swagger UI.
 - YAML/JSON conversion into a new tab.

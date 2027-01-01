@@ -17,6 +17,7 @@ permissions:
 
 env:
   RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
+  DEVSPLIT_UPDATER_PUBLIC_KEY: ${{ vars.DEVSPLIT_UPDATER_PUBLIC_KEY }}
 
 jobs:
   build:
@@ -52,7 +53,10 @@ jobs:
       - run: npm test
       - name: Build macOS universal
         if: matrix.platform == 'macos'
-        run: npm run tauri -- build --target universal-apple-darwin --bundles app
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: node scripts/build-release.mjs macos
       - name: Package macOS
         if: matrix.platform == 'macos'
         run: |
@@ -61,7 +65,10 @@ jobs:
           ditto -c -k --sequesterRsrc --keepParent src-tauri/target/universal-apple-darwin/release/bundle/macos/DevSplit.app release/DevSplit-macOS-universal.zip
       - name: Build Windows portable
         if: matrix.platform == 'windows'
-        run: npm run tauri -- build --no-bundle
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: node scripts/build-release.mjs windows
       - name: Package Windows
         if: matrix.platform == 'windows'
         shell: pwsh
@@ -70,12 +77,18 @@ jobs:
           Copy-Item src-tauri/target/release/devsplit.exe release/DevSplit-Windows-x64.exe
       - name: Build Linux AppImage
         if: matrix.platform == 'linux'
-        run: npm run tauri -- build --bundles appimage
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: node scripts/build-release.mjs linux
       - name: Package Linux
         if: matrix.platform == 'linux'
         run: |
           mkdir -p release
           cp src-tauri/target/release/bundle/appimage/*.AppImage release/DevSplit-Linux-x64.AppImage
+      - name: Collect signed updater
+        if: env.DEVSPLIT_UPDATER_PUBLIC_KEY != ''
+        run: node scripts/collect-updater.mjs ${{ matrix.platform }}
       - uses: actions/upload-artifact@v4
         with:
           name: devsplit-${{ matrix.platform }}
@@ -89,6 +102,9 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.release_tag && format('refs/tags/{0}', inputs.release_tag) || github.ref }}
       - uses: actions/download-artifact@v4
         with:
           pattern: devsplit-*
@@ -101,6 +117,12 @@ jobs:
         run: |
           cd release
           sha256sum DevSplit-* > SHA256SUMS
+          node ../scripts/update-manifest.mjs
+          assets=(DevSplit-* SHA256SUMS)
+          if [ -f latest.json ]; then
+            sha256sum latest.json >> SHA256SUMS
+            assets+=(latest.json)
+          fi
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             echo "Release $RELEASE_TAG already exists"
             exit 0
@@ -111,4 +133,4 @@ jobs:
           else
             latest_flag=--latest=false
           fi
-          gh release create "$RELEASE_TAG" DevSplit-* SHA256SUMS --verify-tag --generate-notes --title "DevSplit $RELEASE_TAG" "$latest_flag"
+          gh release create "$RELEASE_TAG" "${assets[@]}" --verify-tag --generate-notes --title "DevSplit $RELEASE_TAG" "$latest_flag"

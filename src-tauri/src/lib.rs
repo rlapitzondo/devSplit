@@ -10,6 +10,9 @@ mod memory;
 mod log_reader;
 mod log_commands;
 mod pdf_file;
+mod api_client;
+mod drive;
+mod updates;
 
 #[tauri::command]
 fn open_coffee() -> Result<(), String> {
@@ -104,6 +107,8 @@ fn write_excel_file(path: String, data: Vec<u8>) -> Result<(), String> {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .manage(updates::Updates::default())
         .manage(log_commands::Views::default())
         .manage(memory::Memory::default())
         .setup(|app| {
@@ -114,7 +119,10 @@ pub fn run() {
             list_directory, read_file, write_file, write_excel_file, open_coffee, open_project_github, open_project_license,
             text_encoding::read_encoded_file, text_encoding::write_encoded_file, file_browser::browse_directory,
             pdf_file::read_pdf,
-            git::git_status, git::git_action, git::git_open_github,
+            api_client::api_send,
+            drive::drive_connect, drive::drive_workspace,
+            updates::updates_check, updates::updates_install, updates::open_releases,
+            git::git_status, git::git_action, git::git_open_github, git::git_history, git::git_detail,
             memory::process_memory,
             logs::append_log, logs::read_logs, logs::clear_logs,
             ai::ai_set_key, ai::ai_key_status, ai::ai_delete_key, ai::ai_request,

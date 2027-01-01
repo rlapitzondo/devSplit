@@ -92,6 +92,8 @@ For each system, compare the resulting hash with the matching filename in `SHA25
 - PDF export through printing, adjustable editor text size and approximate RAM in the status bar.
 - Local text-based PDF to Markdown conversion from Menu → File. See the [PDF guide](docs/PDF_MARKDOWN.md) for limits.
 - Git panel with branch, changes, staging, commit, push and GitHub remote access.
+- Git sidebar with branches, Fetch/Pull/Push, history and diffs. HTTP client with Ronda collections, cURL, OpenAPI and Google Drive exchange.
+- Version checks and signed updates when the maintainer configures signing keys. See the [Git, Ronda and updates guide](docs/GIT_RONDA_UPDATES.md).
 - Syntax highlighting, find and replace, command palette and formatting where supported.
 - Markdown tables, lists, links and Mermaid diagrams.
 - Contextual Markdown formatting toolbar for bold, italic, headings, code, links, lists, quotes and horizontal rules.

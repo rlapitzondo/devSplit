@@ -92,6 +92,8 @@ En cada caso, compará el valor obtenido con la línea del mismo archivo en `SHA
 - Exportación a PDF mediante impresión, tamaño de texto ajustable y RAM aproximada en la barra de estado.
 - Conversión local de PDF con texto a Markdown desde Menú → Archivo. Consultá la [guía de PDF](docs/PDF_MARKDOWN.md) para ver los límites.
 - Panel Git con rama, cambios, preparación, commit, push y acceso al remoto de GitHub.
+- Barra lateral Git con ramas, Fetch/Pull/Push, historial y diferencias. Cliente HTTP compatible con colecciones Ronda, cURL y OpenAPI, con intercambio por Google Drive.
+- Detección de versiones nuevas y actualización firmada cuando el mantenedor configura las claves. Consultá la [guía de Git, Ronda y actualizaciones](docs/GIT_RONDA_UPDATES.md).
 - Resaltado de sintaxis, búsqueda y reemplazo, paleta de comandos y formato cuando el lenguaje ofrece un formateador.
 - Markdown con tablas, listas, enlaces y diagramas Mermaid.
 - Barra contextual de formato Markdown con negrita, cursiva, títulos, código, enlaces, listas, citas y líneas horizontales.

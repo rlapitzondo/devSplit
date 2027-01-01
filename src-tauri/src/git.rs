@@ -8,6 +8,23 @@ pub struct Change { path: String, index: char, worktree: char }
 #[serde(rename_all = "camelCase")]
 pub struct Status {
     root: String, branch: String, origin: bool, github_url: Option<String>, changes: Vec<Change>,
+    branches: Vec<String>, ahead: Option<u32>, behind: Option<u32>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Commit { hash: String, author: String, date: String, subject: String }
+
+#[derive(Serialize)]
+pub struct Detail { text: String, files: Vec<String> }
+
+fn valid_branch(root: &str, name: &str) -> bool {
+    !name.is_empty() && name.len() <= 255 && !name.starts_with('-')
+        && run(root, &["check-ref-format", &format!("refs/heads/{name}")]).is_ok()
+}
+
+fn valid_hash(hash: &str) -> bool {
+    matches!(hash.len(), 40 | 64) && hash.bytes().all(|b| b.is_ascii_hexdigit())
 }
 
 fn run(root: &str, args: &[&str]) -> Result<Vec<u8>, String> {
@@ -46,7 +63,16 @@ fn status(root: &str) -> Result<Status, String> {
         if matches!(index, 'R' | 'C') || matches!(worktree, 'R' | 'C') { rows.next(); }
         changes.push(Change { path, index, worktree });
     }
-    Ok(Status { root: top, branch, origin: remote.is_some(), github_url: github, changes })
+    let branches = run(&top, &["for-each-ref", "--format=%(refname:short)", "refs/heads"])
+        .map(|b| String::from_utf8_lossy(&b).lines().map(str::to_owned).collect()).unwrap_or_default();
+    let counts = run(&top, &["rev-list", "--left-right", "--count", "HEAD...@{upstream}"]).ok();
+    let counts = counts.as_ref().and_then(|b| {
+        let s = String::from_utf8_lossy(b);
+        let mut parts = s.split_whitespace();
+        Some((parts.next()?.parse::<u32>().ok()?, parts.next()?.parse::<u32>().ok()?))
+    });
+    Ok(Status { root: top, branch, origin: remote.is_some(), github_url: github, changes, branches,
+        ahead: counts.map(|c| c.0), behind: counts.map(|c| c.1) })
 }
 
 #[tauri::command]
@@ -75,9 +101,70 @@ pub async fn git_action(root: String, action: String, path: Option<String>, mess
                 run(&top, &["symbolic-ref", "--quiet", "HEAD"])?;
                 run(&top, &["push", "--set-upstream", "origin", "HEAD"])?;
             }
+            "switch" | "createBranch" => {
+                let name = path.ok_or("Missing branch")?;
+                if !valid_branch(&top, &name) { return Err("Invalid branch name".into()); }
+                if action == "switch" {
+                    run(&top, &["show-ref", "--verify", "--quiet", &format!("refs/heads/{name}")])?;
+                    run(&top, &["switch", "--no-guess", "--", &name])?;
+                } else { run(&top, &["switch", "-c", &name])?; }
+            }
+            "fetch" => { run(&top, &["fetch", "origin"])?; }
+            "pull" => { run(&top, &["pull", "--ff-only"])?; }
+            "stageAll" => { run(&top, &["add", "--all", "--", "."])?; }
             _ => return Err("Unknown Git action".into()),
         }
         Ok(())
+    }).await.map_err(|_| "Git operation failed".to_string())?
+}
+
+#[tauri::command]
+pub async fn git_history(root: String, branch: Option<String>, skip: u32) -> Result<Vec<Commit>, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let revision = if let Some(name) = branch {
+            if !valid_branch(&root, &name) { return Err("Invalid branch name".into()); }
+            format!("refs/heads/{name}")
+        } else {
+            if run(&root, &["rev-parse", "--verify", "--quiet", "HEAD"]).is_err() { return Ok(Vec::new()); }
+            "HEAD".into()
+        };
+        let bytes = run(&root, &["log", "-n", "100", &format!("--skip={skip}"),
+            "--format=%H%x00%an%x00%aI%x00%s%x00", &revision, "--"])?;
+        let data = String::from_utf8_lossy(&bytes);
+        let fields: Vec<_> = data.split('\0').collect();
+        let mut commits = Vec::new();
+        for row in fields.chunks_exact(4) {
+            let hash = row[0].trim();
+            if valid_hash(hash) { commits.push(Commit { hash: hash.into(), author: row[1].into(),
+                date: row[2].into(), subject: row[3].into() }); }
+        }
+        Ok(commits)
+    }).await.map_err(|_| "Git operation failed".to_string())?
+}
+
+#[tauri::command]
+pub async fn git_detail(root: String, revision: Option<String>, path: Option<String>, staged: bool) -> Result<Detail, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        if path.as_ref().is_some_and(|p| p.is_empty() || Path::new(p).components().any(|c| !matches!(c, Component::Normal(_)))) {
+            return Err("Invalid repository path".into());
+        }
+        if revision.as_ref().is_some_and(|r| !valid_hash(r)) { return Err("Invalid commit".into()); }
+        let mut args = vec!["--literal-pathspecs", "--no-pager"];
+        let files = if let Some(ref hash) = revision {
+            let bytes = run(&root, &["--literal-pathspecs", "show", "--format=", "--first-parent", "--name-only", "--no-renames", "-z", hash, "--"])?;
+            bytes.split(|&b| b == 0).filter(|s| !s.is_empty()).map(|s| String::from_utf8_lossy(s).into_owned()).collect()
+        } else { Vec::new() };
+        if revision.is_some() { args.extend(["show", "--format=fuller", "--no-ext-diff", "--no-textconv", "--no-renames"]); }
+        else {
+            args.extend(["diff", "--no-ext-diff", "--no-textconv", "--no-renames"]);
+            if staged { args.push("--cached"); }
+        }
+        if let Some(ref hash) = revision { args.push(hash); }
+        args.push("--");
+        if let Some(ref file) = path { args.push(file); }
+        let bytes = run(&root, &args)?;
+        let text = String::from_utf8_lossy(&bytes[..bytes.len().min(2_000_000)]).into_owned();
+        Ok(Detail { text, files })
     }).await.map_err(|_| "Git operation failed".to_string())?
 }
 
@@ -113,6 +200,34 @@ mod tests {
         assert_eq!(status(root).unwrap().changes[0].index, 'A');
         run(root, &["--literal-pathspecs", "reset", "-q", "--", "example.txt"]).unwrap();
         assert_eq!(status(root).unwrap().changes[0].index, '?');
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn history_branches_and_diffs() {
+        let unique = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
+        let dir = std::env::temp_dir().join(format!("devsplit-git-history-{unique}"));
+        std::fs::create_dir(&dir).unwrap();
+        let root = dir.to_str().unwrap().to_string();
+        run(&root, &["init"]).unwrap();
+        run(&root, &["config", "user.name", "Test"]).unwrap();
+        run(&root, &["config", "user.email", "test@example.com"]).unwrap();
+        run(&root, &["config", "commit.gpgsign", "false"]).unwrap();
+        std::fs::write(dir.join("file.txt"), "first\n").unwrap();
+        run(&root, &["add", "--", "file.txt"]).unwrap();
+        run(&root, &["commit", "-m", "Initial"]).unwrap();
+        let commits = tauri::async_runtime::block_on(git_history(root.clone(), None, 0)).unwrap();
+        assert_eq!(commits.len(), 1);
+        assert_eq!(commits[0].subject, "Initial");
+        let detail = tauri::async_runtime::block_on(git_detail(root.clone(), Some(commits[0].hash.clone()), None, false)).unwrap();
+        assert_eq!(detail.files, vec!["file.txt"]);
+        assert!(detail.text.contains("+first"));
+        tauri::async_runtime::block_on(git_action(root.clone(), "createBranch".into(), Some("feature/test".into()), None)).unwrap();
+        assert_eq!(status(&root).unwrap().branch, "feature/test");
+        assert!(!valid_branch(&root, "--bad"));
+        std::fs::write(dir.join("file.txt"), "second\n").unwrap();
+        let diff = tauri::async_runtime::block_on(git_detail(root.clone(), None, Some("file.txt".into()), false)).unwrap();
+        assert!(diff.text.contains("+second"));
         std::fs::remove_dir_all(dir).unwrap();
     }
 }

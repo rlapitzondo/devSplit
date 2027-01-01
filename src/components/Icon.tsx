@@ -4,6 +4,7 @@ const paths: Record<string, React.ReactNode> = {
   split: <><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></>,
   previewRight: <><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16m2-10 2 2-2 2"/></>,
   folder: <path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>,
+  git: <><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="6" r="2"/><path d="M6 7v10m12-9c0 5-12 4-12 9"/></>,
   file: <><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v6h5"/></>,
   search: <><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></>,
   plus: <path d="M12 5v14M5 12h14"/>,

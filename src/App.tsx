@@ -19,6 +19,8 @@ import { AiSettingsDialog } from './components/AiSettings';
 import { FileBrowser } from './components/FileBrowser';
 import { EncodingDialog } from './components/EncodingDialog';
 import { GitPanel } from './components/GitPanel';
+import { GitDetails } from './components/GitDetails';
+import { ApiPanel } from './components/ApiPanel';
 import { PrintDocument } from './components/PrintDocument';
 import { encodingNames, type TextEncoding } from './lib/encoding';
 import { loadSettings } from './lib/ai';
@@ -84,12 +86,22 @@ export default function App() {
   const pdfRunning = useRef(false);
   const [encodingOpen, setEncodingOpen] = useState(false);
   const [gitOpen, setGitOpen] = useState(false);
+  const [gitView, setGitView] = useState<native.GitDetailRequest | null>(null);
+  const [apiOpen, setApiOpen] = useState(false);
+  const [update, setUpdate] = useState<Awaited<ReturnType<typeof native.checkUpdates>> | null>(null);
+  const [checkingUpdates, setCheckingUpdates] = useState(false);
+  const [autoInstall, setAutoInstall] = useState(() => {
+    try { return localStorage.getItem('devsplit.autoInstall') === 'true'; } catch { return false; }
+  });
+  const apiUsed = useRef(false);
   const [printDoc, setPrintDoc] = useState<Document | null>(null);
   const [memoryBytes, setMemoryBytes] = useState<number | null>(null);
   const finishPrint = useCallback(() => setPrintDoc(null), []);
   const [aiSettings, setAiSettings] = useState(loadSettings);
   const [aiUsage, setAiUsage] = useState<{ input: number | null; output: number | null } | null>(null);
   const [session, setSession] = useState<Session>(loadSession);
+  const sessionRef = useRef(session);
+  sessionRef.current = session;
   const [entries, setEntries] = useState<Entry[]>([]);
   const [fileIndex, setFileIndex] = useState<Entry[]>([]);
   const [palette, setPalette] = useState<Palette>(null);
@@ -118,7 +130,31 @@ export default function App() {
   const fileInput = useRef<HTMLInputElement>(null);
   const pdfInput = useRef<HTMLInputElement>(null);
   const panes = useRef<HTMLDivElement>(null);
-  const active = session.docs.find(d => d.id === session.active);
+  const active = gitView || apiOpen ? undefined : session.docs.find(d => d.id === session.active);
+  async function checkUpdates(manual = false) {
+    if (!native.desktop) return;
+    setCheckingUpdates(true);
+    try {
+      const result = await native.checkUpdates(); setUpdate(result);
+      if (!manual && autoInstall && result.ready && !apiUsed.current &&
+        sessionRef.current.docs.every(d => d.text === d.savedText)) await native.installUpdate();
+      if (manual && !result.version) setNotice(locale === 'es' ? 'No hay una versión nueva.' : 'No new version available.');
+    } catch (error) {
+      reportError(error, 'updates.check');
+      if (manual) setNotice(locale === 'es' ? 'No se pudo comprobar la versión.' : 'Could not check for updates.');
+    } finally { setCheckingUpdates(false); }
+  }
+  useEffect(() => { if (native.desktop) void checkUpdates(); }, []);
+  async function installUpdate() {
+    if (session.docs.some(d => d.text !== d.savedText)) {
+      setNotice(locale === 'es' ? 'Guardá los cambios antes de reiniciar para actualizar.' : 'Save changes before restarting to update.'); return;
+    }
+    if (!window.confirm(locale === 'es' ? '¿Instalar y reiniciar DevSplit? Exportá antes cualquier colección de API que quieras conservar.'
+      : 'Install and restart DevSplit? Export any API collections you want to keep first.')) return;
+    try { await native.installUpdate(); } catch (error) {
+      reportError(error, 'updates.install'); setNotice(locale === 'es' ? 'No se pudo instalar la actualización.' : 'Could not install the update.');
+    }
+  }
   const language = active ? languageFor(active.name) : 'plaintext';
   const languageRef = useRef(language);
   languageRef.current = language;
@@ -273,7 +309,15 @@ export default function App() {
     ...s, docs: s.docs.map(d => d.id === s.active ? { ...d, text } : d),
   }));
   function addDocument(doc: Document) {
+    setGitView(null); setApiOpen(false);
     setSession(s => ({ ...s, docs: [...s.docs, doc], active: doc.id }));
+  }
+  function showGit() { setGitOpen(true); setSidebar(true); }
+  function showApi() { apiUsed.current = true; setGitView(null); setApiOpen(true); }
+  function toggleAutoInstall() {
+    const next = !autoInstall;
+    setAutoInstall(next);
+    try { localStorage.setItem('devsplit.autoInstall', String(next)); } catch { /* Storage unavailable. */ }
   }
   const importPdfBytes = useCallback(async (data: ArrayBuffer, name: string) => {
     if (pdfRunning.current) return false;
@@ -329,7 +373,7 @@ export default function App() {
   const openPath = useCallback(async (path: string) => {
     if (/\.pdf$/i.test(path)) return importPdfPath(path);
     const existing = session.docs.find(d => d.path === path);
-    if (existing) { setSession(s => ({ ...s, active: existing.id })); return true; }
+    if (existing) { setGitView(null); setApiOpen(false); setSession(s => ({ ...s, active: existing.id })); return true; }
     try {
       const file = await native.readEncodedFile(path);
       addDocument({ ...makeDocument(native.basename(path), file.text, path), encoding: file.encoding });
@@ -433,7 +477,8 @@ export default function App() {
     { name: locale === 'es' ? 'Cerrar todo' : 'Close all', action: closeAll, key: '' },
     { name: locale === 'es' ? 'Exportar PDF' : 'Export PDF', action: () => { if (active) setPrintDoc({ ...active }); }, key: '' },
     { name: locale === 'es' ? 'Codificación del archivo' : 'File encoding', action: () => setEncodingOpen(true), key: '' },
-    { name: 'Git / GitHub', action: () => setGitOpen(true), key: '' },
+    { name: 'Git / GitHub', action: showGit, key: '' },
+    { name: locale === 'es' ? 'Cliente de APIs' : 'API client', action: showApi, key: '' },
     { name: t('togglePreview'), action: () => setPreview(v => !v), key: '' },
     { name: t('toggleExplorer'), action: () => setSidebar(v => !v), key: '' },
     { name: t('theme'), action: () => setLight(v => !v), key: '' },
@@ -450,7 +495,7 @@ export default function App() {
     function keydown(e: KeyboardEvent) {
       if (logViewer) return;
       if (about) { if (e.key === 'Escape') { e.preventDefault(); setAbout(false); } return; }
-      if (fileBrowser || encodingOpen || gitOpen) {
+      if (fileBrowser || encodingOpen) {
         if (e.key === 'Escape') { setFileBrowser(false); setEncodingOpen(false); setGitOpen(false); }
         return;
       }
@@ -519,7 +564,11 @@ export default function App() {
             { label: t('commands'), shortcut: '⌘/Ctrl ⇧ P', action: () => showPalette('commands') },
             { label: locale === 'es' ? 'Panel de IA' : 'AI panel', action: () => setAiOpen(value => !value) },
             { label: locale === 'es' ? 'Configurar IA' : 'AI settings', action: () => setAiSettingsOpen(true) },
-            { label: 'Git / GitHub', action: () => setGitOpen(true) },
+            { label: 'Git / GitHub', action: showGit },
+            { label: locale === 'es' ? 'Cliente de APIs · Ronda' : 'API client · Ronda', action: showApi },
+            { label: locale === 'es' ? 'Buscar actualizaciones' : 'Check for updates', disabled: !native.desktop || checkingUpdates, action: () => void checkUpdates(true) },
+            { label: (autoInstall ? '✓ ' : '') + (locale === 'es' ? 'Instalar actualizaciones automáticamente' : 'Install updates automatically'),
+              disabled: !native.desktop, action: toggleAutoInstall },
             { label: locale === 'es' ? 'Acerca de DevSplit' : 'About DevSplit', action: () => setAbout(true) },
           ] },
         ]}/>
@@ -537,28 +586,34 @@ export default function App() {
     </header>
     <div className="workspace">
       {sidebar && <aside className="sidebar" id="file-explorer">
-        <div className="side-title"><span>{t('explorer').toUpperCase()}</span><button className="icon-button" title={t('newFile')} onClick={newFile}><Icon name="plus" size={16}/></button></div>
+        {gitOpen ? <GitPanel root={session.root} onRoot={root => setSession(s => ({ ...s, root }))}
+          onExplorer={() => setGitOpen(false)} onDetail={request => { setApiOpen(false); setGitView(request); }}/> : <>
+        <div className="side-title"><span>{t('explorer').toUpperCase()}</span><div className="side-actions">
+          <button className="icon-button" title="Git / GitHub" aria-label="Git / GitHub" onClick={showGit}><Icon name="git" size={16}/></button>
+          <button className="icon-button" title={t('newFile')} onClick={newFile}><Icon name="plus" size={16}/></button></div></div>
         <div className="project-title"><Icon name="folder" size={17}/><span>{session.root ? native.basename(session.root) : t('examples')}</span></div>
         <div className="tree">
           {session.root && native.desktop ? entries.map(entry => <TreeItem key={entry.path} entry={entry} depth={0} activePath={active?.path} onOpen={openPath}/>)
-            : session.docs.map(d => <button key={d.id} className={`tree-row ${active?.id === d.id ? 'selected' : ''}`} onClick={() => setSession(s => ({ ...s, active: d.id }))}><FileIcon name={d.name}/><span>{d.name}</span></button>)}
+            : session.docs.map(d => <button key={d.id} className={`tree-row ${active?.id === d.id ? 'selected' : ''}`} onClick={() => { setGitView(null); setApiOpen(false); setSession(s => ({ ...s, active: d.id })); }}><FileIcon name={d.name}/><span>{d.name}</span></button>)}
         </div>
         <div className="side-bottom">
           <button onClick={openFolder}><Icon name="folder" size={16}/> {t('openFolder')}</button>
           <button onClick={openFile}><Icon name="file" size={16}/> {t('openFile')}</button>
         </div>
-      </aside>}
+        </>}</aside>}
       <main className="main">
         <div className="tabs">
           {session.docs.map(d => <div key={d.id} className={`tab ${active?.id === d.id ? 'active' : ''}`}>
-            <button className="tab-select" onClick={() => setSession(s => ({ ...s, active: d.id }))}><FileIcon name={d.name}/>{d.name}</button>
+            <button className="tab-select" onClick={() => { setGitView(null); setApiOpen(false); setSession(s => ({ ...s, active: d.id })); }}><FileIcon name={d.name}/>{d.name}</button>
             <button className="tab-close" title={t(d.text !== d.savedText ? 'dirty' : 'close')} onClick={() => closeFile(d.id)}>
               {d.text !== d.savedText ? <span className="dirty"/> : <Icon name="close" size={13}/>}
             </button>
           </div>)}
           <button className="icon-button add-tab" title={t('newFile')} onClick={newFile}><Icon name="plus" size={17}/></button>
         </div>
-        {active ? <>
+        <div hidden={!apiOpen} className="api-container"><ApiPanel source={session.docs.find(d => d.id === session.active)}
+          onClose={() => setApiOpen(false)} onExport={text => addDocument({ ...makeDocument('DevSplit-Ronda-workspace.json', text), savedText: '' })}/></div>
+        {apiOpen ? null : gitView ? <GitDetails key={JSON.stringify(gitView)} request={gitView} onClose={() => setGitView(null)}/> : active ? <>
           <div className="panes" ref={panes}>
             <section className="editor-pane" style={{ width: preview && canPreview ? `${split}%` : '100%' }}>
               <div className="pane-label"><span>{t('editor').toUpperCase()}</span>
@@ -601,6 +656,8 @@ export default function App() {
         {locale === 'es' ? 'Repositorio en GitHub' : 'GitHub repository'} <span aria-hidden="true">↗</span>
       </ProjectLink>
       <div className="status-right">{pdfBusy && <span role="status">{locale === 'es' ? 'Convirtiendo PDF…' : 'Converting PDF…'}</span>}
+        {update?.version && <button className="update-status" onClick={() => update.ready ? void installUpdate() : void native.openReleases()}>
+          {update.ready ? (locale === 'es' ? 'Instalar' : 'Install') : (locale === 'es' ? 'Descargar' : 'Download')} {update.version}</button>}
         {aiUsage && <span>IA · {locale === 'es' ? 'Tokens' : 'Tokens'}: {aiUsage.input === null || aiUsage.output === null ? '—' : aiUsage.input + aiUsage.output}</span>}
         {native.desktop && <span title={locale === 'es' ? 'RAM aproximada del proceso y sus hijos. Puede excluir procesos WebView administrados por el sistema.' : 'Approximate process and child RAM. System-managed WebView processes may be excluded.'}>
           RAM ≈ {memoryBytes === null ? '—' : Math.round(memoryBytes / 1048576) + ' MiB'}</span>}
@@ -645,7 +702,6 @@ export default function App() {
     {encodingOpen && active && <EncodingDialog current={active.encoding ?? 'utf8'} canReopen={!!active.path} onClose={() => setEncodingOpen(false)}
       onSave={encoding => { void saveFile(false, encoding).then(ok => { if (ok) setEncodingOpen(false); }); }}
       onReopen={encoding => void reopenEncoding(encoding)}/>}
-    {gitOpen && <GitPanel root={session.root} onRoot={root => setSession(s => ({ ...s, root }))} onClose={() => setGitOpen(false)}/>}
     {printDoc && <PrintDocument doc={printDoc} onClose={finishPrint}/>}
   </div>;
 }

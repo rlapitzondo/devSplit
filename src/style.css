@@ -58,6 +58,7 @@ kbd { margin-left: auto; font: inherit; font-size: 11px; border: 1px solid var(-
 .workspace { flex: 1; min-height: 0; display: flex; }
 .sidebar { width: var(--sidebar-width); flex: 0 0 var(--sidebar-width); background: var(--side); border-right: 1px solid var(--border); display: flex; flex-direction: column; min-height: 0; }
 .side-title { justify-content: space-between; height: 47px; padding: 0 13px 0 17px; font-size: 10px; font-weight: 700; letter-spacing: 1.3px; color: var(--muted); }
+.side-actions { display: flex; align-items: center; }
 .project-title { gap: 8px; padding: 10px 15px; font-size: 13px; font-weight: 650; border-top: 1px solid var(--border); }
 .project-title svg { color: var(--accent); flex: 0 0 auto; }
 .tree { overflow: auto; flex: 1; padding: 4px 7px; }
@@ -75,6 +76,7 @@ kbd { margin-left: auto; font: inherit; font-size: 11px; border: 1px solid var(-
 .side-bottom { padding: 10px; display: grid; gap: 3px; border-top: 1px solid var(--border); }
 .side-bottom button { gap: 9px; padding: 8px; text-align: left; border-radius: 5px; color: var(--muted); font-size: 12px; }
 .main { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; }
+.api-container:not([hidden]) { flex: 1; min-height: 0; }
 .tabs { height: 43px; flex: 0 0 43px; display: flex; align-items: stretch; background: var(--side); border-bottom: 1px solid var(--border); overflow-x: auto; }
 .explorer-toggle[aria-expanded="true"] { color: var(--accent); }
 .tab { border-right: 1px solid var(--border); border-top: 2px solid transparent; flex: 0 0 auto; color: var(--muted); }
@@ -123,6 +125,7 @@ kbd { margin-left: auto; font: inherit; font-size: 11px; border: 1px solid var(-
 .swagger-preview .swagger-ui .wrapper { padding: 0 12px; }
 .status { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); min-height: 26px; flex: 0 0 auto; padding: 0 13px; background: var(--panel); border-top: 1px solid var(--border); color: var(--muted); font-size: 11px; }
 .status-right { justify-content: flex-end; }
+.update-status { color: var(--accent); text-decoration: underline; }
 .status-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .repository-link { color: var(--accent); text-decoration: none; white-space: nowrap; }
 .repository-link:hover, .about-content a:hover { text-decoration: underline; }

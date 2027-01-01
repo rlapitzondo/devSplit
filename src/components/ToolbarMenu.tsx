@@ -13,11 +13,16 @@ export function ToolbarMenu({ label, groups }: { label: string; groups: Group[] 
   useEffect(() => {
     if (!open) return;
     menu.current?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus();
-    function outside(event: PointerEvent) {
+    function outside(event: Event) {
+      if (event.target === document.body || event.target === document.documentElement) return;
       if (!root.current?.contains(event.target as Node)) setOpen(false);
     }
     document.addEventListener('pointerdown', outside);
-    return () => document.removeEventListener('pointerdown', outside);
+    document.addEventListener('focusin', outside);
+    return () => {
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('focusin', outside);
+    };
   }, [open]);
 
   function close() {
@@ -42,8 +47,7 @@ export function ToolbarMenu({ label, groups }: { label: string; groups: Group[] 
     items[next].focus();
   }
 
-  return <div className="toolbar-menu" ref={root} onKeyDown={onKeyDown}
-    onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOpen(false); }}>
+  return <div className="toolbar-menu" ref={root} onKeyDown={onKeyDown}>
     <button ref={trigger} className={`tool-button menu-trigger ${open ? 'enabled' : ''}`} aria-haspopup="menu"
       aria-expanded={open} aria-controls={open ? 'toolbar-menu-content' : undefined} onClick={() => setOpen(value => !value)}>
       <Icon name="menu" size={16}/>{label}<Icon name="chevron" size={12} style={{ transform: 'rotate(90deg)' }}/>
@@ -52,6 +56,7 @@ export function ToolbarMenu({ label, groups }: { label: string; groups: Group[] 
       {groups.map(group => <div key={group.label} className="toolbar-menu-group" role="group" aria-label={group.label}>
         <div className="toolbar-menu-label" aria-hidden="true">{group.label}</div>
         {group.items.map(item => <button key={item.label} role="menuitem" disabled={item.disabled}
+          onMouseDown={event => event.preventDefault()}
           onClick={() => { close(); item.action(); }}>
           <span>{item.label}</span>{item.shortcut && <small>{item.shortcut}</small>}
         </button>)}

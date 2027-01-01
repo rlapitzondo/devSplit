@@ -8,6 +8,12 @@ export const helpTopics: Topic[] = [
   { title: ['Editor y pestañas', 'Editor and tabs'], steps: [
     ['El editor muestra números de línea y colorea la sintaxis según la extensión. Podés seleccionar texto, buscar dentro del archivo y usar Deshacer o Rehacer.', 'The editor shows line numbers and highlights syntax by file extension. Select text, find within the file, and use Undo or Redo.'],
     ['Cambiá de archivo desde las pestañas. Cerrá una pestaña con su botón de cierre y revisá los cambios pendientes antes de descartarlos.', 'Switch files using tabs. Close a tab with its close button and review unsaved changes before discarding them.'],
+    ['Guardar como elige otra ruta con Cmd/Ctrl + Shift + S. Cerrar todos pide confirmación si hay cambios sin guardar. Al abrir un archivo podés activar Mostrar archivos ocultos.', 'Save as chooses another path with Cmd/Ctrl + Shift + S. Close all asks for confirmation if changes are unsaved. When opening a file, enable Show hidden files to see hidden entries.'],
+    ['Hacé clic en la codificación de la barra inferior. Elegí UTF-8, UTF-8 BOM, UTF-16, Windows-1252 o ISO-8859-1. Guardar con codificación convierte el archivo; Reabrir vuelve a leerlo desde el disco.', 'Click the encoding in the bottom bar. Choose UTF-8, UTF-8 BOM, UTF-16, Windows-1252 or ISO-8859-1. Save with encoding converts the file; Reopen reads it from disk again.'],
+  ] },
+  { title: ['Git y GitHub', 'Git and GitHub'], steps: [
+    ['Abrí una carpeta de proyecto y pulsá Git arriba. El panel muestra la rama, los cambios y si existe origin. Git debe estar disponible en el sistema.', 'Open a project folder and select Git in the toolbar. The panel shows the branch, changes and whether origin exists. Git must be installed.'],
+    ['Prepará los archivos elegidos, escribí un mensaje y pulsá Commit. Push solicita confirmación y usa las credenciales de Git del sistema. GitHub abre el repositorio cuando origin apunta a github.com.', 'Stage selected files, enter a message and select Commit. Push asks for confirmation and uses system Git credentials. GitHub opens the repository when origin points to github.com.'],
   ] },
   { title: ['Buscar archivos y comandos', 'Find files and commands'], steps: [
     ['Abrí Buscar archivo o presioná Cmd/Ctrl + P. Escribí parte del nombre o de la ruta, usá las flechas para elegir y Enter para abrir. Esc cierra el buscador.', 'Open Find file or press Cmd/Ctrl + P. Type part of a name or path, use the arrows to select and Enter to open. Esc closes the picker.'],

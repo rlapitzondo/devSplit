@@ -1,0 +1,18 @@
+.tools-overlay { z-index: 35; }
+.tools-dialog { width: min(620px, 94vw); }
+.tools-body { display: flex; flex-direction: column; gap: 12px; }
+.tools-body label:not(.tools-check) { display: flex; flex-direction: column; gap: 6px; }
+.tools-row { display: flex; align-items: center; gap: 8px; }
+.tools-body input:not([type="checkbox"]), .tools-body select { min-width: 0; padding: 8px; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text); }
+.tools-row input { flex: 1; }
+.tools-body button { padding: 6px 10px; border: 1px solid var(--border); border-radius: 5px; }
+.tools-body button:disabled { opacity: .5; cursor: default; }
+.tools-body .tools-primary { background: var(--accent); color: var(--bg); font-weight: 600; }
+.tools-check { display: flex; align-items: center; gap: 5px; }
+.file-browser-list, .git-changes { overflow: auto; max-height: 38vh; border: 1px solid var(--border); border-radius: 6px; }
+.file-browser-list button { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; border: 0; }
+.file-browser-list button:hover, .git-change:hover { background: var(--selected); }
+.file-browser-list button span, .git-change span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.git-dialog h3, .git-dialog p { margin: 0; }
+.git-root { color: var(--muted); overflow-wrap: anywhere; }
+.git-change { padding: 5px 8px; border-bottom: 1px solid var(--border); font-size: 12px; }

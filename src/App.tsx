@@ -10,6 +10,10 @@ import { HelpDialog } from './components/HelpDialog';
 import { LogViewer } from './components/LogViewer';
 import { AiPanel, type Snapshot } from './components/AiPanel';
 import { AiSettingsDialog } from './components/AiSettings';
+import { FileBrowser } from './components/FileBrowser';
+import { EncodingDialog } from './components/EncodingDialog';
+import { GitPanel } from './components/GitPanel';
+import { encodingNames, type TextEncoding } from './lib/encoding';
 import { loadSettings } from './lib/ai';
 import { useI18n, type Locale } from './lib/i18n';
 import { log, reportError } from './lib/log';
@@ -67,6 +71,9 @@ export default function App() {
   const [logViewer, setLogViewer] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
   const [aiSettingsOpen, setAiSettingsOpen] = useState(false);
+  const [fileBrowser, setFileBrowser] = useState(false);
+  const [encodingOpen, setEncodingOpen] = useState(false);
+  const [gitOpen, setGitOpen] = useState(false);
   const [aiSettings, setAiSettings] = useState(loadSettings);
   const [aiUsage, setAiUsage] = useState<{ input: number | null; output: number | null } | null>(null);
   const [session, setSession] = useState<Session>(loadSession);
@@ -206,16 +213,16 @@ export default function App() {
   }
   const openPath = useCallback(async (path: string) => {
     const existing = session.docs.find(d => d.path === path);
-    if (existing) { setSession(s => ({ ...s, active: existing.id })); return; }
+    if (existing) { setSession(s => ({ ...s, active: existing.id })); return true; }
     try {
-      const text = await native.readFile(path);
-      addDocument(makeDocument(native.basename(path), text, path));
-    } catch (e) { setNotice(reportError(e, 'open').message); }
+      const file = await native.readEncodedFile(path);
+      addDocument({ ...makeDocument(native.basename(path), file.text, path), encoding: file.encoding });
+      return true;
+    } catch (e) { setNotice(reportError(e, 'open').message); return false; }
   }, [session.docs]);
   async function openFile() {
     if (!native.desktop) { fileInput.current?.click(); return; }
-    try { const path = await native.chooseFile(); if (path) await openPath(path); }
-    catch (e) { setNotice(reportError(e, 'open').message); }
+    setFileBrowser(true);
   }
   async function openFolder() {
     if (!native.desktop) { setNotice(t('openDesktop')); return; }
@@ -229,27 +236,46 @@ export default function App() {
     while (session.docs.some(d => d.name === `${t('untitled')} ${n}.txt`)) n++;
     addDocument(makeDocument(`${t('untitled')} ${n}.txt`));
   }
-  async function saveFile(saveAs = false) {
-    if (!active) return;
+  async function saveFile(saveAs = false, selectedEncoding?: TextEncoding): Promise<boolean> {
+    if (!active) return false;
+    const encoding = selectedEncoding ?? active.encoding ?? 'utf8';
     try {
       let path = active.path;
       if (native.desktop) {
         if (!path || saveAs) path = (await native.chooseSave(active.name)) ?? undefined;
-        if (!path) return;
+        if (!path) return false;
         const duplicate = session.docs.find(d => d.path === path && d.id !== active.id);
-        if (duplicate) { setNotice(t('duplicate')); return; }
-        await native.writeFile(path, active.text);
+        if (duplicate) { setNotice(t('duplicate')); return false; }
+        await native.writeEncodedFile(path, active.text, encoding);
       } else {
+        if (encoding !== 'utf8') return false;
         const url = URL.createObjectURL(new Blob([active.text], { type: 'text/plain;charset=utf-8' }));
         const a = document.createElement('a'); a.href = url; a.download = active.name; a.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       }
       setSession(s => ({ ...s, docs: s.docs.map(d => d.id === active.id ? {
-        ...d, path, name: path ? native.basename(path) : d.name, savedText: active.text,
+        ...d, path, name: path ? native.basename(path) : d.name, savedText: active.text, encoding,
       } : d) }));
       log('info', 'file', native.desktop ? 'File saved' : 'Download started');
       setNotice(t(native.desktop ? 'saved' : 'downloaded'));
-    } catch (e) { setNotice(reportError(e, 'save').message); }
+      return true;
+    } catch (e) { setNotice(reportError(e, 'save').message); return false; }
+  }
+  async function reopenEncoding(encoding: TextEncoding) {
+    if (!active?.path) return;
+    if (active.text !== active.savedText && !window.confirm(t('confirmClose'))) return;
+    try {
+      const file = await native.readEncodedFile(active.path, encoding);
+      setSession(s => ({ ...s, docs: s.docs.map(d => d.id === active.id ? { ...d, text: file.text, savedText: file.text, encoding: file.encoding } : d) }));
+      setEncodingOpen(false);
+    } catch (e) { setNotice(reportError(e, 'encoding.reopen').message); }
+  }
+  function closeAll() {
+    const dirty = session.docs.filter(d => d.text !== d.savedText);
+    if (dirty.length && !window.confirm(locale === 'es'
+      ? `Hay ${dirty.length} archivos sin guardar. ¿Cerrar todos y descartar esos cambios?`
+      : `${dirty.length} files have unsaved changes. Close all and discard those changes?`)) return;
+    setSession(s => ({ ...s, docs: [], active: '' }));
   }
   function closeFile(id: string) {
     const doc = session.docs.find(d => d.id === id);
@@ -277,6 +303,9 @@ export default function App() {
     { name: t('openFolder'), action: openFolder, key: '⌘ ⇧ O' },
     { name: t('saveFile'), action: () => saveFile(), key: '⌘ S' },
     { name: t('saveAs'), action: () => saveFile(true), key: '⌘ ⇧ S' },
+    { name: locale === 'es' ? 'Cerrar todos los archivos' : 'Close all files', action: closeAll, key: '' },
+    { name: locale === 'es' ? 'Codificación del archivo' : 'File encoding', action: () => setEncodingOpen(true), key: '' },
+    { name: 'Git / GitHub', action: () => setGitOpen(true), key: '' },
     { name: t('togglePreview'), action: () => setPreview(v => !v), key: '' },
     { name: t('toggleExplorer'), action: () => setSidebar(v => !v), key: '' },
     { name: t('theme'), action: () => setLight(v => !v), key: '' },
@@ -291,6 +320,10 @@ export default function App() {
   useEffect(() => {
     function keydown(e: KeyboardEvent) {
       if (logViewer) return;
+      if (fileBrowser || encodingOpen || gitOpen) {
+        if (e.key === 'Escape') { setFileBrowser(false); setEncodingOpen(false); setGitOpen(false); }
+        return;
+      }
       if (aiSettingsOpen) { if (e.key === 'Escape') setAiSettingsOpen(false); return; }
       if (document.querySelector('.ai-diff')) return;
       if (e.key === 'F1') { e.preventDefault(); setHelp(true); return; }
@@ -330,6 +363,7 @@ export default function App() {
       <div className="top-actions">
         <button className="quick" onClick={() => showPalette('files')}><Icon name="search" size={16}/><span>{t('searchFile')}</span><kbd>⌘ P</kbd></button>
         <button className="icon-button" title={t('commands')} onClick={() => showPalette('commands')}><Icon name="code"/></button>
+        <button className="icon-button ai-toggle" title="Git / GitHub" onClick={() => setGitOpen(true)}>Git</button>
         <select className="language-select" aria-label={t('language')} value={locale} onChange={e => setLocale(e.target.value as Locale)}><option value="es">ES</option><option value="en">EN</option></select>
         <button className="icon-button" title={t(light ? 'dark' : 'light')} onClick={() => setLight(v => !v)}><Icon name={light ? 'moon' : 'sun'}/></button>
         <button className="icon-button" title={t('help')} onClick={() => setHelp(true)}><Icon name="help"/></button>
@@ -366,6 +400,9 @@ export default function App() {
             <div className="breadcrumb"><FileIcon name={active.name}/><span>{active.name}</span></div>
             <div className="toolbar-actions">
               <button className="tool-button" title={t('saveFile')} onClick={() => saveFile()}><Icon name="save" size={16}/><span>{t('save')}</span></button>
+              <button className="tool-button" title={t('saveAs')} onClick={() => void saveFile(true)}>{t('saveAs')}</button>
+              <button className="tool-button" title={locale === 'es' ? 'Cerrar todos los archivos' : 'Close all files'} onClick={closeAll}>
+                {locale === 'es' ? 'Cerrar todos' : 'Close all'}</button>
               {canPreview && <button className={`tool-button ${preview ? 'enabled' : ''}`} onClick={() => setPreview(v => !v)}><Icon name="split" size={16}/><span>{t('preview')}</span></button>}
             </div>
           </div>
@@ -394,7 +431,9 @@ export default function App() {
       <div className="status-right">{aiUsage && <span>IA · {locale === 'es' ? 'Tokens' : 'Tokens'}: {aiUsage.input === null || aiUsage.output === null ? '—' : aiUsage.input + aiUsage.output}</span>}
         {native.desktop ? <button className="coffee-link" onClick={() => void openCoffee()}>{locale === 'es' ? '☕ Invítame a un cafecito' : '☕ Buy me a coffee'}</button>
           : <a className="coffee-link" href="https://cafecito.app/ronda-app" target="_blank" rel="noopener noreferrer">{locale === 'es' ? '☕ Invítame a un cafecito' : '☕ Buy me a coffee'}</a>}
-        <span>{active ? language : locale === 'es' ? 'Sin archivo' : 'No file'} <b>·</b> UTF-8</span></div>
+        <span>{active ? language : locale === 'es' ? 'Sin archivo' : 'No file'}</span>
+        {active && <button className="encoding-status" title={locale === 'es' ? 'Cambiar codificación' : 'Change encoding'} onClick={() => setEncodingOpen(true)}>
+          {encodingNames[active.encoding ?? 'utf8']}</button>}</div>
     </footer>
     <input ref={fileInput} type="file" hidden onChange={async e => {
       const file = e.target.files?.[0]; if (!file) return;
@@ -423,5 +462,10 @@ export default function App() {
     {help && <HelpDialog onClose={() => setHelp(false)}/>}
     {logViewer && <LogViewer onClose={() => setLogViewer(false)}/>}
     {aiSettingsOpen && <AiSettingsDialog settings={aiSettings} onSave={setAiSettings} onClose={() => setAiSettingsOpen(false)}/>}
+    {fileBrowser && <FileBrowser initial={session.root} onClose={() => setFileBrowser(false)} onOpen={openPath}/>}
+    {encodingOpen && active && <EncodingDialog current={active.encoding ?? 'utf8'} canReopen={!!active.path} onClose={() => setEncodingOpen(false)}
+      onSave={encoding => { void saveFile(false, encoding).then(ok => { if (ok) setEncodingOpen(false); }); }}
+      onReopen={encoding => void reopenEncoding(encoding)}/>}
+    {gitOpen && <GitPanel root={session.root} onRoot={root => setSession(s => ({ ...s, root }))} onClose={() => setGitOpen(false)}/>}
   </div>;
 }

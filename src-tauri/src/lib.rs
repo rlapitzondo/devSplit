@@ -3,12 +3,18 @@ use std::{fs, path::Path};
 
 mod logs;
 mod ai;
+mod text_encoding;
+mod file_browser;
+mod git;
 mod log_reader;
 mod log_commands;
 
 #[tauri::command]
 fn open_coffee() -> Result<(), String> {
-    let url = "https://cafecito.app/ronda-app";
+    open_external("https://cafecito.app/ronda-app")
+}
+
+fn open_external(url: &str) -> Result<(), String> {
     #[cfg(target_os = "macos")]
     let mut command = std::process::Command::new("open");
     #[cfg(target_os = "linux")]
@@ -19,7 +25,7 @@ fn open_coffee() -> Result<(), String> {
         command.arg("url.dll,FileProtocolHandler");
         command
     };
-    command.arg(url).spawn().map(|_| ()).map_err(|_| "No se pudo abrir Cafecito".into())
+    command.arg(url).spawn().map(|_| ()).map_err(|_| "No se pudo abrir el enlace".into())
 }
 
 #[derive(Serialize)]
@@ -81,6 +87,8 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             list_directory, read_file, write_file, open_coffee,
+            text_encoding::read_encoded_file, text_encoding::write_encoded_file, file_browser::browse_directory,
+            git::git_status, git::git_action, git::git_open_github,
             logs::append_log, logs::read_logs, logs::clear_logs,
             ai::ai_set_key, ai::ai_key_status, ai::ai_delete_key, ai::ai_request,
             log_commands::open_log, log_commands::log_status, log_commands::log_page, log_commands::close_log

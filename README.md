@@ -19,6 +19,8 @@ Verificá la descarga con [SHA256SUMS](https://github.com/rlapitzondo/devSplit/r
 ## Funciones
 
 - Pestañas, explorador de carpetas, archivos nuevos y guardado en disco.
+- Guardar como, cierre de todas las pestañas, codificación seleccionable y apertura de archivos ocultos.
+- Panel Git con rama, cambios, preparación, commit, push y acceso al remoto de GitHub.
 - Resaltado de sintaxis, búsqueda y reemplazo, paleta de comandos y formato cuando el lenguaje ofrece un formateador.
 - Markdown con tablas, listas, enlaces y diagramas Mermaid.
 - Vista dividida ajustable para Markdown, YAML y JSON. Los contratos OpenAPI 3 y Swagger 2 se muestran con Swagger UI.

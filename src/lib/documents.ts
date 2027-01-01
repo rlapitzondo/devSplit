@@ -1,4 +1,5 @@
 import { LineCounter, parseDocument } from 'yaml';
+import type { TextEncoding } from './encoding';
 
 export type Document = {
   id: string;
@@ -6,6 +7,7 @@ export type Document = {
   path?: string;
   text: string;
   savedText: string;
+  encoding?: TextEncoding;
 };
 
 export type Entry = { name: string; path: string; directory: boolean };
@@ -113,5 +115,5 @@ paths:
                     type: string
                     example: OK
 `),
-  makeDocument('config.json', '{\n  "nombre": "DevSplit",\n  "version": "0.1.1"\n}\n'),
+  makeDocument('config.json', '{\n  "nombre": "DevSplit",\n  "version": "0.1.2"\n}\n'),
 ];

@@ -19,6 +19,8 @@ Verify the download against [SHA256SUMS](https://github.com/rlapitzondo/devSplit
 ## Features
 
 - Tabs, folder explorer, new files and local saving.
+- Save As, close all tabs, selectable text encoding and hidden file browsing.
+- Git panel with branch, changes, staging, commit, push and GitHub remote access.
 - Syntax highlighting, find and replace, command palette and formatting where supported.
 - Markdown tables, lists, links and Mermaid diagrams.
 - Resizable split preview for Markdown, YAML and JSON. OpenAPI 3 and Swagger 2 contracts use Swagger UI.

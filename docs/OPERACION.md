@@ -23,6 +23,10 @@ La vista Markdown sincroniza el desplazamiento proporcional de ambos paneles. Lo
 
 ## Sesión y preferencias
 
+La barra inferior permite guardar con UTF-8, UTF-8 BOM, UTF-16 LE/BE, Windows-1252 o ISO-8859-1. Al abrir, se detecta el BOM o UTF-8 y se usa Windows-1252 como alternativa. Reabrir con codificación permite corregir la detección. Si un carácter no cabe en la codificación elegida, el guardado se rechaza para evitar pérdida de datos.
+
+El diálogo de apertura incluye Mostrar archivos ocultos. Git usa el ejecutable y las credenciales del sistema. Abrí una carpeta de repositorio, elegí Git, prepará los cambios y creá un commit. Push requiere confirmación y envía la rama actual a origin.
+
 El almacenamiento local conserva pestañas, texto, última versión guardada, carpeta, idioma y tema. La recuperación de sesión no reemplaza el guardado en disco. Si se agota la cuota, la aplicación avisa y los cambios nuevos pueden quedar sin persistir. Cerrá pestañas innecesarias o guardá los archivos.
 
 ## Registro y errores
@@ -66,6 +70,10 @@ React owns tabs and workspace state. Monaco edits each document, and previews pr
 Markdown panes synchronize scrolling proportionally. YAML syntax errors are marked in the editor. Internal Monaco and Swagger controls may appear in English.
 
 ## Session and preferences
+
+The bottom bar lets you save as UTF-8, UTF-8 BOM, UTF-16 LE/BE, Windows-1252 or ISO-8859-1. Opening detects BOM or UTF-8 and falls back to Windows-1252. Reopen with encoding to correct detection. Saving rejects characters unavailable in the selected encoding to prevent data loss.
+
+The open dialog includes Show hidden files. Git uses the system executable and credentials. Open a repository folder, select Git, stage changes and create a commit. Push asks for confirmation and sends the current branch to origin.
 
 Local storage retains tabs, text, saved versions, folder, language and theme. Session recovery does not replace saving to disk. A quota warning means newer changes may not persist.
 

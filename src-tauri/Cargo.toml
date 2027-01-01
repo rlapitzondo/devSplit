@@ -1,6 +1,6 @@
 [package]
 name = "devsplit"
-version = "0.1.1"
+version = "0.1.2"
 description = "Editor de código y documentación con vistas divididas"
 authors = ["DevSplit"]
 edition = "2021"
@@ -20,3 +20,4 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
 keyring = "4.2"
+encoding_rs = "0.8"

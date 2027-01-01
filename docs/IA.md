@@ -2,7 +2,7 @@
 
 ## Configuración
 
-En la aplicación de escritorio, pulsá IA en la barra superior y luego Configurar. Elegí OpenAI, Claude, Gemini u Ollama. El modelo es editable. Los valores iniciales son sugerencias y dependen de la disponibilidad en tu cuenta.
+En la aplicación de escritorio, abrí Menú → Herramientas → Panel de IA y pulsá Configurar. También podés abrir Configurar IA directamente desde Herramientas. Elegí OpenAI, Claude, Gemini u Ollama. El modelo es editable. Los valores iniciales son sugerencias y dependen de la disponibilidad en tu cuenta.
 
 Podés guardar una clave para cada proveedor y alternar desde Configurar. No hay cambio automático al agotar la cuota. Revisá el contexto antes de enviarlo al siguiente proveedor.
 
@@ -31,7 +31,7 @@ Tarifas de referencia editables de [OpenAI](https://developers.openai.com/api/do
 
 # AI assistant
 
-Open AI in the desktop toolbar, then Settings. Choose OpenAI, Claude, Gemini or Ollama and edit the model as needed. External API keys are stored in the system credential store. Ollama uses the local server at 127.0.0.1, port 11434 by default.
+Open Menu → Tools → AI panel in the desktop app, then Settings. You can also open AI settings directly from Tools. Choose OpenAI, Claude, Gemini or Ollama and edit the model as needed. External API keys are stored in the system credential store. Ollama uses the local server at 127.0.0.1, port 11434 by default.
 
 You can save a key for each provider and switch in Settings. There is no automatic fallback when a quota is exhausted. Review context before sending it to another provider.
 

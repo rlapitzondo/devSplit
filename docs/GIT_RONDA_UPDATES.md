@@ -8,7 +8,7 @@ Abrí una carpeta de proyecto y pulsá el ícono de Git del explorador o Menú �
 - **Cambios** permite preparar o quitar archivos, preparar todo y crear un commit. Pulsá un archivo para ver su diff. Para archivos nuevos, preparalos primero.
 - **Sincronización** ofrece Fetch, Pull y Push. Pull usa `--ff-only` y requiere una rama de seguimiento. Push pide confirmación y envía la rama actual a `origin`.
 - **Historial** permite elegir una rama y filtrar por mensaje, autor, fecha o SHA entre los commits cargados. Cargá más para ampliar la búsqueda. Al seleccionar un commit, el centro muestra el diff y permite elegir un archivo.
-- **Gráfico de ramas** abre el historial visual de ramas locales y remotas. Las líneas muestran bifurcaciones y fusiones. Seleccioná un commit para ver sus diferencias debajo del gráfico. Podés cargar hasta 1.200 commits.
+- **Gráfico de ramas** abre el historial visual de ramas locales y remotas. Las líneas muestran bifurcaciones y fusiones. Seleccioná un commit para ver sus diferencias debajo del gráfico. Los íconos de recarga y cierre permiten actualizar o cerrar el gráfico. Podés cargar hasta 1.200 commits.
 - **Autor en el editor** muestra al final de la línea activa el autor y la fecha del último commit que la modificó. Si el archivo tiene cambios sin guardar, guardalo para consultar el autor. Podés desactivar la opción en Menú → Herramientas.
 
 La integración usa las credenciales de Git del sistema. Los conflictos de merge se resuelven fuera de DevSplit.
@@ -37,7 +37,7 @@ El workflow publica los artefactos firmados y `latest.json` cuando la clave púb
 
 Open Git / GitHub from the explorer to switch or create local branches, stage changes, commit, fetch, fast-forward pull, push and inspect commit history and file diffs. Git uses system credentials.
 
-Open Branch graph to see local and remote branches, forks and merges. Select a commit to view its diff below the graph. Up to 1,200 commits can be loaded.
+Open Branch graph to see local and remote branches, forks and merges. Select a commit to view its diff below the graph. Use the reload and close icons to refresh or close the graph. Up to 1,200 commits can be loaded.
 
 The editor shows the last commit author and date on the active line. Save modified files to see the author again. Toggle this in Menu → Tools.
 

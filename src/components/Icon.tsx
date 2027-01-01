@@ -9,6 +9,7 @@ const paths: Record<string, React.ReactNode> = {
   search: <><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></>,
   plus: <path d="M12 5v14M5 12h14"/>,
   close: <path d="m6 6 12 12M18 6 6 18"/>,
+  refresh: <><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9a7 7 0 0 1 12-2L20 12M4 12l2.5 5a7 7 0 0 0 12-2"/></>,
   save: <><path d="M4 4h13l3 3v13H4z"/><path d="M8 4v6h8V4M8 20v-7h8v7"/></>,
   menu: <path d="M4 7h16M4 12h16M4 17h16"/>,
   chevron: <path d="m9 6 6 6-6 6"/>,

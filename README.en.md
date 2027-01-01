@@ -140,7 +140,7 @@ Installers are generated in src-tauri/target/release/bundle. Build on each targe
 
 ## Usage
 
-Open a folder from the explorer, select a file and enable Preview. Drag the divider to resize the panes. Save with Cmd/Ctrl + S. F1 opens help and the log viewer.
+Open a folder from the explorer, select a file and enable Preview. Drag the divider to resize the panes. Save with Cmd/Ctrl + S. F1 opens searchable help, which includes the Editor log. Open the separate Log viewer from the top bar. Find Git and the AI panel in Menu → Tools.
 
 | Action | Shortcut |
 | --- | --- |

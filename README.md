@@ -140,7 +140,7 @@ Los instaladores se generan en src-tauri/target/release/bundle. Compilá en cada
 
 ## Uso
 
-Abrí una carpeta desde el explorador. Seleccioná un archivo y activá Vista previa. Arrastrá el separador para cambiar el ancho. Guardá con Cmd/Ctrl + S. F1 abre la ayuda y el Log del editor. El visor de logs externos se abre desde la barra superior.
+Abrí una carpeta desde el explorador. Seleccioná un archivo y activá Vista previa. Arrastrá el separador para cambiar el ancho. Guardá con Cmd/Ctrl + S. F1 abre la ayuda con búsqueda y la pestaña Log del editor. El visor de logs externos se abre desde la barra superior. Git y el panel de IA están en Menú → Herramientas.
 
 | Acción | Atajo |
 | --- | --- |

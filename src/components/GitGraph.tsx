@@ -3,6 +3,7 @@ import * as native from '../lib/native';
 import { layoutGitGraph, type GraphRow } from '../lib/gitGraph';
 import { useI18n } from '../lib/i18n';
 import { GitDetails } from './GitDetails';
+import { Icon } from './Icon';
 import './git-graph.css';
 
 const colors = ['#2a9d8f', '#5689d9', '#c58235', '#b76ac6', '#d35f68', '#749b40', '#8881d7'];
@@ -39,8 +40,10 @@ export function GitGraph({ root, onClose }: { root: string; onClose: () => void 
   }, [root, limit, version]);
   return <section className="git-graph">
     <header><strong>{tr('Gráfico de ramas', 'Branch graph')}</strong>
-      <div><button onClick={() => setVersion(v => v + 1)} disabled={loading}>{tr('Actualizar', 'Refresh')}</button>
-        <button onClick={onClose}>{tr('Cerrar', 'Close')}</button></div></header>
+      <div><button className="icon-button" onClick={() => setVersion(v => v + 1)} disabled={loading}
+        title={tr('Actualizar', 'Refresh')} aria-label={tr('Actualizar', 'Refresh')}><Icon name="refresh"/></button>
+        <button className="icon-button" onClick={onClose} title={tr('Cerrar', 'Close')}
+          aria-label={tr('Cerrar', 'Close')}><Icon name="close"/></button></div></header>
     <div className="git-graph-list">
       {error && <p role="alert">{tr('No se pudo cargar el gráfico.', 'Could not load the graph.')}</p>}
       {!loading && !error && !commits.length && <p>{tr('No hay commits.', 'No commits.')}</p>}

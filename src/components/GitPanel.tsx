@@ -7,9 +7,9 @@ import './git-panel.css';
 
 type Section = 'branches' | 'changes' | 'sync' | 'history';
 
-export function GitPanel({ root, onRoot, onExplorer, onDetail }: {
+export function GitPanel({ root, onRoot, onExplorer, onDetail, onGraph }: {
   root: string | null; onRoot: (root: string) => void; onExplorer: () => void;
-  onDetail: (request: native.GitDetailRequest) => void;
+  onDetail: (request: native.GitDetailRequest) => void; onGraph: (root: string) => void;
 }) {
   const { locale } = useI18n();
   const tr = (es: string, en: string) => locale === 'es' ? es : en;
@@ -84,6 +84,7 @@ export function GitPanel({ root, onRoot, onExplorer, onDetail }: {
       {status && <>
         <p className="git-root">{status.root}</p>
         <strong>{tr('Rama', 'Branch')} · {status.branch}</strong>
+        <button onClick={() => onGraph(status.root)}>{tr('Gráfico de ramas', 'Branch graph')}</button>
         <div className="git-sections">{sections.map(([id, label]) => <button key={id} aria-pressed={section === id}
           onClick={() => { setSection(id); setError(''); }}>{label}</button>)}</div>
         {section === 'branches' && <>

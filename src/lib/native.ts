@@ -60,6 +60,10 @@ export type GitStatus = { root: string; branch: string; origin: boolean; githubU
   branches: string[]; ahead: number | null; behind: number | null;
   changes: { path: string; index: string; worktree: string }[] };
 export type GitCommit = { hash: string; author: string; date: string; subject: string };
+export type GitGraphCommit = GitCommit & { parents: string[]; refs: string[] };
+export type GitBlame = { hash: string; author: string; timestamp: number; subject: string };
+export const gitBlame = (path: string, line: number) => call<GitBlame | null>('git_blame', { path, line });
+export const gitGraph = (root: string, limit: number) => call<GitGraphCommit[]>('git_graph', { root, limit });
 export type GitDetailRequest = { root: string; revision?: string; path?: string; staged?: boolean };
 export const gitHistory = (root: string, branch?: string, skip = 0) => call<GitCommit[]>('git_history', { root, branch, skip });
 export const gitDetail = (request: GitDetailRequest) => call<{ text: string; files: string[] }>('git_detail', { ...request, staged: request.staged ?? false });

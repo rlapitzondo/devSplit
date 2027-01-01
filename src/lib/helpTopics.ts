@@ -18,6 +18,8 @@ export const helpTopics: Topic[] = [
   { title: ['Git y GitHub', 'Git and GitHub'], steps: [
     ['Abrí una carpeta y pulsá el ícono Git del explorador. En Ramas podés crear o cambiar ramas. En Cambios prepará archivos, abrí sus diferencias y hacé Commit.', 'Open a folder and click the Git icon in Explorer. Branches lets you create or switch branches. Changes lets you stage files, view diffs and commit.'],
     ['Sincronización ofrece Fetch, Pull con avance directo y Push. En Historial elegí una rama y un commit para ver sus archivos y diferencias en el centro.', 'Sync offers Fetch, fast-forward Pull and Push. In History, select a branch and commit to view files and diffs in the center.'],
+    ['Pulsá Gráfico de ramas para ver las líneas de desarrollo y las fusiones. Seleccioná un commit para ver sus diferencias debajo del gráfico.', 'Select Branch graph to see branch lines and merges. Select a commit to view its diff below the graph.'],
+    ['En un archivo de Git guardado, el autor y la fecha del último cambio aparecen al final de la línea activa. Desactivá Mostrar autor Git en la línea desde Herramientas si preferís ocultarlos.', 'In a saved Git file, the last change author and date appear at the end of the active line. Turn off Show Git line author in Tools to hide them.'],
   ] },
   { title: ['Cliente de APIs y actualizaciones', 'API client and updates'], steps: [
     ['En Menú → Herramientas → Cliente de APIs · Ronda, importá cURL, OpenAPI o un JSON de Ronda. Enviar ejecuta la solicitud. Exportá el espacio antes de cerrar la aplicación.', 'In Menu → Tools → API client · Ronda, import cURL, OpenAPI or Ronda JSON. Send executes the request. Export the workspace before closing the app.'],

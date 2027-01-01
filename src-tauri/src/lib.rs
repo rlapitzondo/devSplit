@@ -122,7 +122,7 @@ pub fn run() {
             api_client::api_send,
             drive::drive_connect, drive::drive_workspace,
             updates::updates_check, updates::updates_install, updates::open_releases,
-            git::git_status, git::git_action, git::git_open_github, git::git_history, git::git_detail,
+            git::git_status, git::git_action, git::git_open_github, git::git_history, git::git_detail, git::git_graph, git::git_blame,
             memory::process_memory,
             logs::append_log, logs::read_logs, logs::clear_logs,
             ai::ai_set_key, ai::ai_key_status, ai::ai_delete_key, ai::ai_request,

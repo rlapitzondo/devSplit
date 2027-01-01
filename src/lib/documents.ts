@@ -115,5 +115,5 @@ paths:
                     type: string
                     example: OK
 `),
-  makeDocument('config.json', '{\n  "nombre": "DevSplit",\n  "version": "0.1.14"\n}\n'),
+  makeDocument('config.json', '{\n  "nombre": "DevSplit",\n  "version": "0.1.15"\n}\n'),
 ];

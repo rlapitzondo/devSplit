@@ -59,6 +59,7 @@ kbd { margin-left: auto; font: inherit; font-size: 11px; border: 1px solid var(-
 .sidebar { position: relative; width: var(--sidebar-width); flex: 0 0 var(--sidebar-width); background: var(--side); border-right: 1px solid var(--border); display: flex; flex-direction: column; min-height: 0; }
 .sidebar-resizer { position: absolute; top: 0; right: -4px; bottom: 0; width: 7px; z-index: 5; cursor: col-resize; touch-action: none; }
 .sidebar-resizer:hover, .sidebar-resizer:focus-visible { background: var(--accent); opacity: .65; outline: none; }
+.monaco-editor .git-blame-inline { color: var(--muted); opacity: .8; font-style: italic; font-size: .9em; }
 .side-title { justify-content: space-between; height: 47px; padding: 0 13px 0 17px; font-size: 10px; font-weight: 700; letter-spacing: 1.3px; color: var(--muted); }
 .side-actions { display: flex; align-items: center; }
 .project-title { gap: 8px; padding: 10px 15px; font-size: 13px; font-weight: 650; border-top: 1px solid var(--border); }

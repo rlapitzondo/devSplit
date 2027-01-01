@@ -20,6 +20,7 @@ import { FileBrowser } from './components/FileBrowser';
 import { EncodingDialog } from './components/EncodingDialog';
 import { GitPanel } from './components/GitPanel';
 import { GitDetails } from './components/GitDetails';
+import { GitGraph } from './components/GitGraph';
 import { ApiPanel } from './components/ApiPanel';
 import { PrintDocument } from './components/PrintDocument';
 import { encodingNames, type TextEncoding } from './lib/encoding';
@@ -91,7 +92,7 @@ export default function App() {
   const pdfRunning = useRef(false);
   const [encodingOpen, setEncodingOpen] = useState(false);
   const [gitOpen, setGitOpen] = useState(false);
-  const [gitView, setGitView] = useState<native.GitDetailRequest | null>(null);
+  const [gitView, setGitView] = useState<native.GitDetailRequest | { root: string; graph: true } | null>(null);
   const [apiOpen, setApiOpen] = useState(false);
   const [update, setUpdate] = useState<Awaited<ReturnType<typeof native.checkUpdates>> | null>(null);
   const [checkingUpdates, setCheckingUpdates] = useState(false);
@@ -147,12 +148,51 @@ export default function App() {
   const editorRef = useRef<editor.IStandaloneCodeEditor | null>(null);
   const monacoRef = useRef<Monaco | null>(null);
   const [editorReady, setEditorReady] = useState(false);
+  const [cursorLine, setCursorLine] = useState(1);
+  const [blameEnabled, setBlameEnabled] = useState(() => {
+    try { return localStorage.getItem('devsplit.gitBlame') !== 'false'; } catch { return true; }
+  });
+  const blameKnownPath = useRef<string | null>(null);
   const previewScroll = useRef<HTMLDivElement>(null);
   const syncing = useRef(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const pdfInput = useRef<HTMLInputElement>(null);
   const panes = useRef<HTMLDivElement>(null);
   const active = gitView || apiOpen ? undefined : session.docs.find(d => d.id === session.active);
+  useEffect(() => {
+    try { localStorage.setItem('devsplit.gitBlame', String(blameEnabled)); } catch { /* Storage unavailable. */ }
+  }, [blameEnabled]);
+  useEffect(() => {
+    if (!native.desktop || !blameEnabled || !editorReady || !active?.path) return;
+    let cancelled = false;
+    let decorated: { model: NonNullable<ReturnType<editor.IStandaloneCodeEditor['getModel']>>; ids: string[] } | undefined;
+    const timer = setTimeout(async () => {
+      const model = editorRef.current?.getModel();
+      if (!model || model.isDisposed() || cursorLine > model.getLineCount()) return;
+      let label: string;
+      if (active.text !== active.savedText) {
+        if (blameKnownPath.current !== active.path) return;
+        label = locale === 'es' ? 'Guardá para ver el autor' : 'Save to see the author';
+      } else {
+        try {
+          const blame = await native.gitBlame(active.path!, cursorLine);
+          if (!blame || cancelled) return;
+          blameKnownPath.current = active.path!;
+          label = blame.author + ' · ' + new Date(blame.timestamp * 1000).toLocaleDateString(locale);
+        } catch { return; }
+      }
+      if (cancelled || model.isDisposed() || editorRef.current?.getModel() !== model) return;
+      const column = model.getLineMaxColumn(cursorLine);
+      const ids = model.deltaDecorations([], [{ range: { startLineNumber: cursorLine, startColumn: column,
+        endLineNumber: cursorLine, endColumn: column }, options: { showIfCollapsed: true,
+        after: { content: '    ' + label, inlineClassName: 'git-blame-inline' } } }]);
+      decorated = { model, ids };
+    }, 500);
+    return () => {
+      cancelled = true; clearTimeout(timer);
+      if (decorated && !decorated.model.isDisposed()) decorated.model.deltaDecorations(decorated.ids, []);
+    };
+  }, [active?.id, active?.path, active?.text, active?.savedText, cursorLine, blameEnabled, editorReady, locale]);
   async function checkUpdates(manual = false) {
     if (!native.desktop) return;
     setCheckingUpdates(true);
@@ -592,6 +632,8 @@ export default function App() {
             { label: locale === 'es' ? 'Panel de IA' : 'AI panel', action: () => setAiOpen(value => !value) },
             { label: locale === 'es' ? 'Configurar IA' : 'AI settings', action: () => setAiSettingsOpen(true) },
             { label: 'Git / GitHub', action: showGit },
+            { label: (blameEnabled ? '✓ ' : '') + (locale === 'es' ? 'Mostrar autor Git en la línea' : 'Show Git line author'),
+              disabled: !native.desktop, action: () => setBlameEnabled(v => !v) },
             { label: locale === 'es' ? 'Cliente de APIs · Ronda' : 'API client · Ronda', action: showApi },
             { label: locale === 'es' ? 'Buscar actualizaciones' : 'Check for updates', disabled: !native.desktop || checkingUpdates, action: () => void checkUpdates(true) },
             { label: (autoInstall ? '✓ ' : '') + (locale === 'es' ? 'Instalar actualizaciones automáticamente' : 'Install updates automatically'),
@@ -613,8 +655,9 @@ export default function App() {
     </header>
     <div className="workspace">
       {sidebar && <aside className="sidebar" id="file-explorer">
-        {gitOpen ? <GitPanel root={session.root} onRoot={root => setSession(s => ({ ...s, root }))}
-          onExplorer={() => setGitOpen(false)} onDetail={request => { setApiOpen(false); setGitView(request); }}/> : <>
+        {gitOpen ? <GitPanel root={session.root} onRoot={root => { setGitView(null); setSession(s => ({ ...s, root })); }}
+          onExplorer={() => setGitOpen(false)} onDetail={request => { setApiOpen(false); setGitView(request); }}
+          onGraph={root => { setApiOpen(false); setGitView({ root, graph: true }); }}/> : <>
         <div className="side-title"><span>{t('explorer').toUpperCase()}</span><div className="side-actions">
           <button className="icon-button" title="Git / GitHub" aria-label="Git / GitHub" onClick={showGit}><Icon name="git" size={16}/></button>
           <button className="icon-button" title={t('newFile')} onClick={newFile}><Icon name="plus" size={16}/></button></div></div>
@@ -653,7 +696,8 @@ export default function App() {
         </div>
         <div hidden={!apiOpen} className="api-container"><ApiPanel source={session.docs.find(d => d.id === session.active)}
           onClose={() => setApiOpen(false)} onExport={text => addDocument({ ...makeDocument('DevSplit-Ronda-workspace.json', text), savedText: '' })}/></div>
-        {apiOpen ? null : gitView ? <GitDetails key={JSON.stringify(gitView)} request={gitView} onClose={() => setGitView(null)}/> : active ? <>
+        {apiOpen ? null : gitView ? 'graph' in gitView ? <GitGraph root={gitView.root} onClose={() => setGitView(null)}/>
+          : <GitDetails key={JSON.stringify(gitView)} request={gitView} onClose={() => setGitView(null)}/> : active ? <>
           <div className="panes" ref={panes}>
             <section className="editor-pane" style={{ width: preview && canPreview ? `${split}%` : '100%' }}>
               <div className="pane-label"><span>{t('editor').toUpperCase()}</span>
@@ -670,6 +714,8 @@ export default function App() {
               <div className="monaco-wrap"><Editor height="100%" language={language} path={active.id} value={active.text} theme={light ? 'vs' : 'vs-dark'} onChange={v => updateText(v ?? '')} onMount={(e, monaco) => {
                 editorRef.current = e; monacoRef.current = monaco; setEditorReady(true);
                 e.onDidScrollChange(syncEditorScroll);
+                e.onDidChangeCursorPosition(ev => setCursorLine(ev.position.lineNumber));
+                setCursorLine(e.getPosition()?.lineNumber ?? 1);
               }} options={{ automaticLayout: true, minimap: { enabled: false }, fontSize, lineHeight: Math.round(fontSize * 1.64), padding: { top: 15 }, scrollBeyondLastLine: false, wordWrap: 'on', fontFamily: 'Menlo, Consolas, monospace', renderWhitespace: 'selection' }}/></div>
             </section>
             {preview && canPreview && <>

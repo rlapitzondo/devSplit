@@ -137,6 +137,9 @@ kbd { margin-left: auto; font: inherit; font-size: 11px; border: 1px solid var(-
 .encoding-status { padding: 3px 6px; border-radius: 4px; color: var(--muted); }
 .encoding-status:hover { background: var(--selected); color: var(--text); }
 .font-controls { display: flex; align-items: center; gap: 2px; }
+.editor-label-tools { display: flex; align-items: center; gap: 10px; letter-spacing: 0; }
+.editor-label-tools .font-controls { font-size: 11px; font-weight: 500; }
+.preview-toggle { min-height: 33px; }
 .font-controls button { padding: 3px 4px; border-radius: 4px; color: var(--muted); }
 .font-controls button:hover { background: var(--selected); color: var(--text); }
 .font-controls button:disabled { opacity: .4; cursor: default; }

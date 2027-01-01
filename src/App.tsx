@@ -439,17 +439,14 @@ export default function App() {
           ] },
         ]}/>
         <button className="quick" onClick={() => showPalette('files')}><Icon name="search" size={16}/><span>{t('searchFile')}</span><kbd>⌘ P</kbd></button>
-        <div className="font-controls" aria-label={locale === 'es' ? 'Tamaño del texto' : 'Text size'}>
-            <button title={locale === 'es' ? 'Reducir texto' : 'Decrease text size'} disabled={fontSize <= 10} onClick={() => setFontSize(s => Math.max(10, s - 1))}>A−</button>
-            <button title={locale === 'es' ? 'Restablecer tamaño' : 'Reset text size'} onClick={() => setFontSize(14)}>{fontSize}px</button>
-            <button title={locale === 'es' ? 'Aumentar texto' : 'Increase text size'} disabled={fontSize >= 32} onClick={() => setFontSize(s => Math.min(32, s + 1))}>A+</button>
-          </div>
-        {canPreview && <button className={`tool-button ${preview ? 'enabled' : ''}`} onClick={() => setPreview(v => !v)}><Icon name="split" size={16}/><span>{t('preview')}</span></button>}
+        {canPreview && <button className={`tool-button preview-toggle ${preview ? 'enabled' : ''}`}
+          title={t('preview')} aria-label={t('preview')} aria-pressed={preview}
+          onClick={() => setPreview(v => !v)}><Icon name="previewRight" size={18}/></button>}
         <div className="system-actions">
           <button className="icon-button" title={t('help')} aria-label={t('help')} onClick={() => setHelp(true)}><Icon name="help"/></button>
-          <button className="icon-button" title={t(light ? 'dark' : 'light')} aria-label={t('theme')} onClick={() => setLight(v => !v)}><Icon name={light ? 'moon' : 'sun'}/></button>
           <button className="icon-button" title={t('logViewer')} aria-label={t('logViewer')} onClick={() => setLogViewer(true)}><Icon name="logs"/></button>
           <select className="language-select" aria-label={t('language')} value={locale} onChange={e => setLocale(e.target.value as Locale)}><option value="es">ES</option><option value="en">EN</option></select>
+          <button className="icon-button" title={t(light ? 'dark' : 'light')} aria-label={t('theme')} onClick={() => setLight(v => !v)}><Icon name={light ? 'moon' : 'sun'}/></button>
         </div>
       </div>
     </header>
@@ -480,7 +477,16 @@ export default function App() {
         {active ? <>
           <div className="panes" ref={panes}>
             <section className="editor-pane" style={{ width: preview && canPreview ? `${split}%` : '100%' }}>
-              <div className="pane-label"><span>{t('editor').toUpperCase()}</span><span>{isCsv ? 'csv' : language}</span></div>
+              <div className="pane-label"><span>{t('editor').toUpperCase()}</span>
+                <div className="editor-label-tools">
+                  <div className="font-controls" aria-label={locale === 'es' ? 'Tamaño del texto' : 'Text size'}>
+                    <button title={locale === 'es' ? 'Reducir texto' : 'Decrease text size'} disabled={fontSize <= 10} onClick={() => setFontSize(s => Math.max(10, s - 1))}>A−</button>
+                    <button title={locale === 'es' ? 'Restablecer tamaño' : 'Reset text size'} onClick={() => setFontSize(14)}>{fontSize}px</button>
+                    <button title={locale === 'es' ? 'Aumentar texto' : 'Increase text size'} disabled={fontSize >= 32} onClick={() => setFontSize(s => Math.min(32, s + 1))}>A+</button>
+                  </div>
+                  <span>{isCsv ? 'csv' : language}</span>
+                </div>
+              </div>
               <div className="monaco-wrap"><Editor height="100%" language={language} path={active.id} value={active.text} theme={light ? 'vs' : 'vs-dark'} onChange={v => updateText(v ?? '')} onMount={(e, monaco) => {
                 editorRef.current = e; monacoRef.current = monaco; setEditorReady(true);
                 e.onDidScrollChange(syncEditorScroll);

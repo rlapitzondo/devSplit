@@ -95,7 +95,7 @@ En cada caso, compará el valor obtenido con la línea del mismo archivo en `SHA
 - Panel Git con rama, cambios, preparación, commit, push y acceso al remoto de GitHub.
 - Barra lateral Git con ramas, Fetch/Pull/Push, historial y diferencias. Cliente HTTP compatible con colecciones Ronda, cURL y OpenAPI, con intercambio por Google Drive.
 - Gráfico visual de ramas y fusiones con diferencias de cada commit.
-- Terminal interactiva de escritorio en un panel inferior ajustable. Abrila desde Menú → Herramientas → Terminal o con Ctrl + `.
+- Terminal interactiva de escritorio en un panel inferior ajustable. Abrila desde Menú → Herramientas → Terminal o con Ctrl + tecla de acento grave. Consultá la [guía de terminal](docs/TERMINAL.md).
 - Autor y fecha del último cambio de la línea activa mediante Git Blame.
 - Detección de versiones nuevas y actualización firmada cuando el mantenedor configura las claves. Consultá la [guía de Git, Ronda y actualizaciones](docs/GIT_RONDA_UPDATES.md).
 - Resaltado de sintaxis, búsqueda y reemplazo, paleta de comandos y formato cuando el lenguaje ofrece un formateador.

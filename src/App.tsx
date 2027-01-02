@@ -5,6 +5,7 @@ import { stringify } from 'yaml';
 import { version } from '../package.json';
 import './monaco';
 import { Icon } from './components/Icon';
+import { BrandMark } from './components/BrandMark';
 import { Preview } from './components/Preview';
 import { CsvPreview } from './components/CsvPreview';
 import { ToolbarMenu } from './components/ToolbarMenu';
@@ -612,7 +613,7 @@ export default function App() {
     <header className="topbar" ref={headerRef}>
       <button className="brand brand-button" title={locale === 'es' ? 'Acerca de DevSplit' : 'About DevSplit'}
         aria-label={locale === 'es' ? 'Acerca de DevSplit' : 'About DevSplit'} onClick={() => setAbout(true)}>
-        <span className="brand-mark"><Icon name="split" size={22}/></span><strong>DevSplit</strong><span className="version">{version}</span></button>
+        <BrandMark/><strong>DevSplit</strong><span className="version">{version}</span></button>
       <div className="top-actions">
         <button className="icon-button explorer-toggle" aria-expanded={sidebar} aria-controls={sidebar ? 'file-explorer' : undefined}
           title={t('toggleExplorer')} aria-label={t('toggleExplorer')} onClick={() => setSidebar(value => !value)}>

@@ -116,6 +116,8 @@ For each system, compare the resulting hash with the matching filename in `SHA25
 
 ## Development
 
+The application and top-bar icon comes from [src/assets/devsplit-icon.svg](src/assets/devsplit-icon.svg). To regenerate desktop icons, run `npm run tauri -- icon src/assets/devsplit-icon.svg --output /tmp/devsplit-icons` and copy the five files configured in `src-tauri/tauri.conf.json` into `src-tauri/icons`.
+
 ~~~sh
 npm ci
 npm run dev

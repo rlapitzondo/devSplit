@@ -116,6 +116,8 @@ En cada caso, compará el valor obtenido con la línea del mismo archivo en `SHA
 
 ## Desarrollo
 
+El ícono de la aplicación y de la barra superior proviene de [src/assets/devsplit-icon.svg](src/assets/devsplit-icon.svg). Para regenerar los íconos de escritorio, ejecutá `npm run tauri -- icon src/assets/devsplit-icon.svg --output /tmp/devsplit-icons` y copiá los cinco archivos configurados en `src-tauri/tauri.conf.json` a `src-tauri/icons`.
+
 ~~~sh
 npm ci
 npm run dev

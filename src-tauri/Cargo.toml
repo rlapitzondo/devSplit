@@ -1,6 +1,6 @@
 [package]
 name = "devsplit"
-version = "0.1.16"
+version = "0.1.17"
 description = "Editor de código y documentación con vistas divididas"
 authors = ["Raúl Lapitzondo"]
 edition = "2021"

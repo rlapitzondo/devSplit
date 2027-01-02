@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 import { version } from '../../package.json';
-import { Icon } from './Icon';
+import { BrandMark } from './BrandMark';
 import { ProjectLink } from './ProjectLink';
 import { useI18n } from '../lib/i18n';
 
@@ -23,7 +23,7 @@ export function AboutDialog({ onClose, onLinkError }: { onClose: () => void; onL
       <div className="dialog-head"><strong>{es ? 'Acerca de DevSplit' : 'About DevSplit'}</strong>
         <button autoFocus onClick={onClose}>{t('closeModal')} ×</button></div>
       <div className="dialog-body about-content">
-        <div className="about-brand"><span className="brand-mark"><Icon name="split" size={22}/></span><strong>DevSplit</strong></div>
+        <div className="about-brand"><BrandMark/><strong>DevSplit</strong></div>
         <p>{es ? 'Versión' : 'Version'} {version}</p>
         <p>{es ? 'Autor' : 'Author'} · Raúl Lapitzondo</p>
         <p><ProjectLink kind="repository" onError={onLinkError}>{es ? 'Repositorio en GitHub' : 'GitHub repository'} ↗</ProjectLink></p>

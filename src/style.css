@@ -38,7 +38,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .brand { gap: 10px; font-size: 19px; letter-spacing: -.6px; flex: 0 0 auto; }
 .brand-button { border-radius: 7px; justify-content: flex-start; padding: 0 16px; }
 .brand-button:hover { background: var(--selected); }
-.brand-mark { width: 33px; height: 33px; border-radius: 9px; color: #132621; background: #63d3be; display: grid; place-items: center; }
+.brand-mark { width: 33px; height: 33px; flex: 0 0 auto; }
 .version { font-size: 10px; font-weight: 600; color: var(--muted); border: 1px solid var(--border); border-radius: 5px; padding: 2px 5px; letter-spacing: 0; }
 .top-actions { gap: 7px; flex-wrap: nowrap; min-width: 0; padding: 8px 16px 8px 0; }
 .system-actions { display: flex; align-items: center; gap: 5px; margin-left: auto; flex: 0 0 auto; }

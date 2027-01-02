@@ -14,6 +14,7 @@ const paths: Record<string, React.ReactNode> = {
   menu: <path d="M4 7h16M4 12h16M4 17h16"/>,
   chevron: <path d="m9 6 6 6-6 6"/>,
   code: <><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-13-2 16"/></>,
+  terminal: <><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3m6 1h4"/></>,
   bold: <path d="M7 4h6a4 4 0 0 1 0 8H7m0 0h7a4 4 0 0 1 0 8H7V4"/>,
   italic: <path d="M10 4h9M5 20h9M15 4 9 20"/>,
   heading: <><path d="M4 5v14m8-14v14M4 12h8m4-4 3-2v13m-3 0h5"/></>,

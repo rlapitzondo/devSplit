@@ -1,4 +1,5 @@
 use serde::Serialize;
+use tauri::Manager;
 use std::{fs, path::Path};
 
 mod logs;
@@ -13,6 +14,7 @@ mod pdf_file;
 mod api_client;
 mod drive;
 mod updates;
+mod terminal;
 
 #[tauri::command]
 fn open_coffee() -> Result<(), String> {
@@ -111,6 +113,7 @@ pub fn run() {
         .manage(updates::Updates::default())
         .manage(log_commands::Views::default())
         .manage(memory::Memory::default())
+        .manage(terminal::Terminals::default())
         .setup(|app| {
             logs::initialize(app);
             Ok(())
@@ -126,8 +129,14 @@ pub fn run() {
             memory::process_memory,
             logs::append_log, logs::read_logs, logs::clear_logs,
             ai::ai_set_key, ai::ai_key_status, ai::ai_delete_key, ai::ai_request,
-            log_commands::open_log, log_commands::log_status, log_commands::log_page, log_commands::close_log
+            log_commands::open_log, log_commands::log_status, log_commands::log_page, log_commands::close_log,
+            terminal::terminal_start, terminal::terminal_write, terminal::terminal_resize, terminal::terminal_close
         ])
-        .run(tauri::generate_context!())
-        .expect("error al iniciar DevSplit");
+        .build(tauri::generate_context!())
+        .expect("error al iniciar DevSplit")
+        .run(|app, event| {
+            if matches!(event, tauri::RunEvent::Exit) {
+                app.state::<terminal::Terminals>().shutdown();
+            }
+        });
 }

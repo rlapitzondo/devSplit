@@ -1,6 +1,6 @@
 [package]
 name = "devsplit"
-version = "0.1.17"
+version = "0.1.18"
 description = "Editor de código y documentación con vistas divididas"
 authors = ["Raúl Lapitzondo"]
 edition = "2021"
@@ -27,3 +27,4 @@ rand = "0.10"
 sha2 = "0.11"
 tauri-plugin-updater = "2"
 semver = "1"
+portable-pty = "0.9"

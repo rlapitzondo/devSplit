@@ -24,6 +24,7 @@ import { GitDetails } from './components/GitDetails';
 import { GitGraph } from './components/GitGraph';
 import { ApiPanel } from './components/ApiPanel';
 import { PrintDocument } from './components/PrintDocument';
+import { TerminalPanel } from './components/TerminalPanel';
 import { encodingNames, type TextEncoding } from './lib/encoding';
 import { loadSettings } from './lib/ai';
 import { useI18n, type Locale } from './lib/i18n';
@@ -95,6 +96,8 @@ export default function App() {
   const [gitOpen, setGitOpen] = useState(false);
   const [gitView, setGitView] = useState<native.GitDetailRequest | { root: string; graph: true } | null>(null);
   const [apiOpen, setApiOpen] = useState(false);
+  const [terminalMounted, setTerminalMounted] = useState(false);
+  const [terminalVisible, setTerminalVisible] = useState(false);
   const [update, setUpdate] = useState<Awaited<ReturnType<typeof native.checkUpdates>> | null>(null);
   const [checkingUpdates, setCheckingUpdates] = useState(false);
   const [autoInstall, setAutoInstall] = useState(() => {
@@ -376,6 +379,10 @@ export default function App() {
     setSession(s => ({ ...s, docs: [...s.docs, doc], active: doc.id }));
   }
   function showGit() { setGitOpen(true); setSidebar(true); }
+  function toggleTerminal() {
+    if (!native.desktop) { setNotice(locale === 'es' ? 'La terminal requiere la aplicación de escritorio.' : 'The terminal requires the desktop app.'); return; }
+    setTerminalMounted(true); setTerminalVisible(v => !v);
+  }
   function showApi() { apiUsed.current = true; setGitView(null); setApiOpen(true); }
   function toggleAutoInstall() {
     const next = !autoInstall;
@@ -541,6 +548,7 @@ export default function App() {
     { name: locale === 'es' ? 'Exportar PDF' : 'Export PDF', action: () => { if (active) setPrintDoc({ ...active }); }, key: '' },
     { name: locale === 'es' ? 'Codificación del archivo' : 'File encoding', action: () => setEncodingOpen(true), key: '' },
     { name: 'Git / GitHub', action: showGit, key: '' },
+    { name: 'Terminal', action: toggleTerminal, key: 'Ctrl `' },
     { name: locale === 'es' ? 'Cliente de APIs' : 'API client', action: showApi, key: '' },
     { name: t('togglePreview'), action: () => setPreview(v => !v), key: '' },
     { name: t('toggleExplorer'), action: () => setSidebar(v => !v), key: '' },
@@ -564,6 +572,10 @@ export default function App() {
       }
       if (aiSettingsOpen) { if (e.key === 'Escape') setAiSettingsOpen(false); return; }
       if (document.querySelector('.ai-diff')) return;
+      if (e.ctrlKey && !e.metaKey && !e.altKey && e.code === 'Backquote') {
+        e.preventDefault(); e.stopImmediatePropagation(); toggleTerminal(); return;
+      }
+      if (e.target instanceof Element && e.target.closest('.terminal-host') && e.ctrlKey && !e.metaKey) return;
       if (e.key === 'F1') { e.preventDefault(); setHelp(true); return; }
       if (e.key === 'Escape' && help) { e.preventDefault(); setHelp(false); return; }
       if (e.key === 'Escape' && palette) { e.preventDefault(); setPalette(null); return; }
@@ -632,6 +644,7 @@ export default function App() {
             { label: t('commands'), shortcut: '⌘/Ctrl ⇧ P', action: () => showPalette('commands') },
             { label: locale === 'es' ? 'Panel de IA' : 'AI panel', action: () => setAiOpen(value => !value) },
             { label: locale === 'es' ? 'Configurar IA' : 'AI settings', action: () => setAiSettingsOpen(true) },
+            { label: 'Terminal', shortcut: 'Ctrl `', disabled: !native.desktop, action: toggleTerminal },
             { label: 'Git / GitHub', action: showGit },
             { label: (blameEnabled ? '✓ ' : '') + (locale === 'es' ? 'Mostrar autor Git en la línea' : 'Show Git line author'),
               disabled: !native.desktop, action: () => setBlameEnabled(v => !v) },
@@ -730,6 +743,8 @@ export default function App() {
             </>}
           </div>
         </> : <div className="empty"><Icon name="split" size={36}/><h2>{t('workspace')}</h2><p>{t('empty')}</p><button onClick={newFile}>{t('newFile')}</button><button onClick={openFile}>{t('openFile')}</button></div>}
+        {terminalMounted && <TerminalPanel root={session.root} visible={terminalVisible} light={light}
+          onHide={() => setTerminalVisible(false)} onClose={() => { setTerminalVisible(false); setTerminalMounted(false); }}/>}
       </main>
       {aiOpen && <AiPanel settings={aiSettings} onSettings={() => setAiSettingsOpen(true)} onClose={() => setAiOpen(false)}
         capture={captureAi} apply={applyAi} light={light} onUsage={setAiUsage}/>}
